@@ -78,17 +78,38 @@ in
       button-layout = "close,minimize,maximize:";
     };
 
-    # Open GNOME Files with the familiar Windows + E shortcut.
+    # Handy Super-key shortcuts, with macOS-inspired conventions.
     "org/gnome/settings-daemon/plugins/media-keys" = {
       custom-keybindings = [
+        "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/browser/"
         "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/file-manager/"
+        "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal/"
+        "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/settings/"
       ];
+    };
+
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/browser" = {
+      name = "Web Browser";
+      command = "google-chrome-stable";
+      binding = "<Super>b";
     };
 
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/file-manager" = {
       name = "File Manager";
       command = "nautilus --new-window";
       binding = "<Super>e";
+    };
+
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal" = {
+      name = "Terminal";
+      command = "kitty";
+      binding = "<Super>t";
+    };
+
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/settings" = {
+      name = "System Settings";
+      command = "gnome-control-center";
+      binding = "<Super>i";
     };
 
     "org/gnome/settings-daemon/plugins/power" = {
