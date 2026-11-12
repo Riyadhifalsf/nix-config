@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# The ChatGPT Desktop Commander connector may already own this process.
+# Never launch a second remote device session when one is already present.
+if python3 - <<'PY'
+import glob, os
+for path in glob.glob('/proc/[0-9]*/cmdline'):
+    try:
+        raw = open(path, 'rb').read().replace(b'\\0', b' ').decode(errors='ignore')
+        exe = os.path.basename(os.readlink(path.replace('/cmdline', '/exe')))
+        if exe == 'node' and 'desktop-commander' in raw and ' remote' in raw:
+            raise SystemExit(0)
+    except (OSError, ProcessLookupError):
+        pass
+raise SystemExit(1)
+PY
+then
+  notify-send 'Desktop Commander' 'Sudah berjalan; tidak membuat proses kedua.'
+  exit 0
+fi
+
+mkdir -p "$HOME/.local/state/desktop-commander"
+nohup "$HOME/.npm/_npx/4b4c857f6efdfb61/node_modules/.bin/desktop-commander" remote \
+  >> "$HOME/.local/state/desktop-commander/remote.log" 2>&1 \
+  </dev/null &
+notify-send 'Desktop Commander' 'Proses remote sedang dijalankan di latar belakang.'

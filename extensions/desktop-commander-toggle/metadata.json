@@ -1,0 +1,6 @@
+{
+  "uuid": "desktop-commander-toggle@babeh",
+  "name": "Desktop Commander Quick Action",
+  "description": "Menjalankan Desktop Commander Remote di latar belakang tanpa membuat proses duplikat.",
+  "shell-version": ["47"]
+}
