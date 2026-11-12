@@ -137,6 +137,13 @@ in
     unrar
     kitty
 
+    # Fast, user-friendly terminal utilities.
+    eza
+    bat
+    fd
+    ripgrep
+    tealdeer
+
     # macOS-inspired UI fonts
     inter
     jetbrains-mono
@@ -180,8 +187,6 @@ in
 
     # Zsh
     zsh
-    zsh-autosuggestions
-    zsh-syntax-highlighting
     zsh-powerlevel10k
   ];
 }
