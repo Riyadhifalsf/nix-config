@@ -35,6 +35,8 @@
 
   # Home Manager is managed together with the NixOS generation.
   home-manager = {
+    # Preserve pre-existing GTK config files before Home Manager replaces them.
+    backupFileExtension = "backup";
     useGlobalPkgs = true;
     useUserPackages = true;
     users.babeh = import ../../home-manager/babeh.nix;
