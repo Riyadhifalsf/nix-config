@@ -32,6 +32,15 @@
     ../../modules/programs/adb.nix
   ];
 
+  # Home Manager is managed together with the NixOS generation.
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    users.babeh = import ../../home-manager/babeh.nix;
+  };
+
+  programs.dconf.enable = true;
+
   boot.kernel.sysctl = {
     "kernel.unprivileged_userns_clone" = 1;
   };
