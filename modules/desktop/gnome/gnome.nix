@@ -12,6 +12,9 @@ in
   services.xserver.enable = true;
   services.xserver.desktopManager.gnome.enable = true;
 
+  # Expose Balanced / Power Saver / Performance profiles in GNOME Quick Settings.
+  services.power-profiles-daemon.enable = true;
+
   # Traditional scrolling and a macOS-inspired pointer / desktop theme.
   services.libinput.enable = true;
   services.libinput.touchpad.naturalScrolling = false;
