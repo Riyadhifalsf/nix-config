@@ -11,7 +11,7 @@ in
   environment.etc."wallpaper-blue-night.jpg".source =
     ../../home-manager/config/assets/wallpaper-blue-night.jpg;
 
-  # Prepend our settings to the stock GDM greeter defaults.
+  # Prepend custom settings to the stock GDM greeter defaults.
   programs.dconf.profiles.gdm.databases = lib.mkBefore [
     {
       settings = {
@@ -24,6 +24,14 @@ in
         "org/gnome/desktop/screensaver" = {
           picture-uri = blueWallpaper;
           picture-options = "zoom";
+        };
+
+        "org/gnome/desktop/interface" = {
+          color-scheme = "prefer-dark";
+          gtk-theme = "WhiteSur-Dark";
+          icon-theme = "WhiteSur-dark";
+          cursor-theme = "WhiteSur-cursors";
+          cursor-size = lib.gvariant.mkInt32 24;
         };
 
         "org/gnome/settings-daemon/plugins/power" = {

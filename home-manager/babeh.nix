@@ -2,6 +2,13 @@
 
 let
   blueWallpaper = "file:///etc/wallpaper-blue-night.jpg";
+
+  whiteSurTheme = pkgs.whitesur-gtk-theme.override {
+    colorVariants = [ "Dark" ];
+    iconVariant = "apple";
+    panelOpacity = "45";
+    panelSize = "default";
+  };
 in
 {
   imports = [
@@ -13,7 +20,35 @@ in
   home.username = "babeh";
   home.homeDirectory = "/home/babeh";
 
-  # GNOME desktop defaults.
+  # WhiteSur reproduces the macOS Big Sur / Sonoma look for GTK apps.
+  gtk = {
+    enable = true;
+
+    theme = {
+      name = "WhiteSur-Dark";
+      package = whiteSurTheme;
+    };
+
+    iconTheme = {
+      name = "WhiteSur-dark";
+      package = pkgs.whitesur-icon-theme;
+    };
+
+    cursorTheme = {
+      name = "WhiteSur-cursors";
+      package = pkgs.whitesur-cursors;
+      size = 24;
+    };
+
+    font = {
+      name = "Inter";
+      size = 10;
+    };
+
+    gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
+    gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
+  };
+
   dconf.settings = {
     "org/gnome/desktop/background" = {
       picture-uri = blueWallpaper;
@@ -25,12 +60,60 @@ in
       natural-scroll = false;
     };
 
-    # Never suspend on inactivity, on AC power or battery.
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-dark";
+      gtk-theme = "WhiteSur-Dark";
+      icon-theme = "WhiteSur-dark";
+      cursor-theme = "WhiteSur-cursors";
+      cursor-size = 24;
+      font-name = "Inter 10";
+      document-font-name = "Inter 10";
+      monospace-font-name = "JetBrains Mono 10";
+    };
+
+    # macOS traffic-light controls on the left side of each window.
+    "org/gnome/desktop/wm/preferences" = {
+      button-layout = "close,minimize,maximize:";
+    };
+
     "org/gnome/settings-daemon/plugins/power" = {
       sleep-inactive-ac-type = "nothing";
       sleep-inactive-ac-timeout = lib.hm.gvariant.mkInt32 0;
       sleep-inactive-battery-type = "nothing";
       sleep-inactive-battery-timeout = lib.hm.gvariant.mkInt32 0;
+    };
+
+    "org/gnome/shell" = {
+      disable-user-extensions = false;
+      enabled-extensions = [
+        "user-theme@gnome-shell-extensions.gcampax.github.com"
+        "dash-to-dock@micxgx.gmail.com"
+      ];
+    };
+
+    "org/gnome/shell/extensions/user-theme" = {
+      name = "WhiteSur-Dark";
+    };
+
+    # A centered, always-visible macOS-style dock.
+    "org/gnome/shell/extensions/dash-to-dock" = {
+      dock-position = "BOTTOM";
+      dock-fixed = true;
+      autohide = false;
+      intellihide = false;
+      intellihide-mode = "FOCUS_APPLICATION_WINDOWS";
+      autohide-in-fullscreen = true;
+      dash-max-icon-size = 48;
+      transparency-mode = "FIXED";
+      background-opacity = 0.24;
+      running-indicator-style = "DOTS";
+      apply-custom-theme = true;
+      custom-theme-shrink = true;
+      show-trash = true;
+      show-mounts = false;
+      show-show-apps-button = true;
+      show-apps-at-top = false;
+      extend-height = false;
     };
   };
 
@@ -53,6 +136,10 @@ in
     wine
     unrar
     kitty
+
+    # macOS-inspired UI fonts
+    inter
+    jetbrains-mono
 
     # Python
     python3
