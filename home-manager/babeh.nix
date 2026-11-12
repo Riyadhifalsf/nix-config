@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   blueWallpaper = "file:///etc/wallpaper-blue-night.jpg";
@@ -23,6 +23,14 @@ in
 
     "org/gnome/desktop/peripherals/touchpad" = {
       natural-scroll = false;
+    };
+
+    # Never suspend on inactivity, on AC power or battery.
+    "org/gnome/settings-daemon/plugins/power" = {
+      sleep-inactive-ac-type = "nothing";
+      sleep-inactive-ac-timeout = lib.hm.gvariant.mkInt32 0;
+      sleep-inactive-battery-type = "nothing";
+      sleep-inactive-battery-timeout = lib.hm.gvariant.mkInt32 0;
     };
   };
 

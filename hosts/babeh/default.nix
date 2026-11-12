@@ -10,6 +10,7 @@
     ../../modules/core/locale.nix
     ../../modules/core/kernel-settings.nix
     ../../modules/core/network.nix
+    ../../modules/core/power.nix
     ../../modules/core/nixpkgs.nix
     ../../modules/core/bluetooth.nix
 

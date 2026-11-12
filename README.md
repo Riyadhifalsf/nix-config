@@ -6,6 +6,8 @@ Declarative NixOS configuration for the `babeh` host, using GNOME, GDM, and Home
 
 - GNOME desktop with GDM.
 - Traditional touchpad scrolling (natural scrolling disabled).
+- Automatic suspend and hibernation disabled system-wide.
+- GNOME power management set to never sleep on inactivity, on AC power and battery.
 - Blue night-sky wallpaper shared by the GNOME session and GDM greeter.
 - Home Manager-managed desktop applications and programming tools.
 - Core services, networking, printing, audio, Bluetooth, and virtualization settings.
@@ -14,7 +16,7 @@ Declarative NixOS configuration for the `babeh` host, using GNOME, GDM, and Home
 
 - `flake.nix`: NixOS and Home Manager flake entry point.
 - `hosts/babeh/`: host-specific configuration and hardware settings.
-- `modules/core/`: boot, users, locale, networking, and system packages.
+- `modules/core/`: boot, power, users, locale, networking, and system packages.
 - `modules/desktop/gnome/`: GNOME desktop configuration.
 - `modules/display-manager/`: GDM configuration.
 - `modules/services/`: system services.
