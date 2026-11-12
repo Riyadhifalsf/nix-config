@@ -40,9 +40,11 @@ in
       size = 24;
     };
 
+    # Restore GNOME's native font metrics to avoid the wider-looking
+    # typography introduced by the macOS-inspired font override.
     font = {
-      name = "Inter";
-      size = 10;
+      name = "Cantarell";
+      size = 11;
     };
 
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
@@ -66,9 +68,9 @@ in
       icon-theme = "WhiteSur-dark";
       cursor-theme = "WhiteSur-cursors";
       cursor-size = 24;
-      font-name = "Inter 10";
-      document-font-name = "Inter 10";
-      monospace-font-name = "JetBrains Mono 10";
+      font-name = "Cantarell 11";
+      document-font-name = "Cantarell 11";
+      monospace-font-name = "Monospace 11";
     };
 
     # macOS traffic-light controls on the left side of each window.
@@ -143,10 +145,6 @@ in
     fd
     ripgrep
     tealdeer
-
-    # macOS-inspired UI fonts
-    inter
-    jetbrains-mono
 
     # Python
     python3
