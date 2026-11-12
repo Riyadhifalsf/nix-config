@@ -1,27 +1,91 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The ChatGPT Desktop Commander connector may already own this process.
-# Never launch a second remote device session when one is already present.
-if python3 - <<'PY'
+STATE_DIR="$HOME/.local/state/desktop-commander"
+PID_FILE="$STATE_DIR/quick-settings.pid"
+LOG_FILE="$STATE_DIR/quick-settings.log"
+notify() { command -v notify-send >/dev/null 2>&1 && notify-send "$@" || true; }
+BIN="$HOME/.npm/_npx/4b4c857f6efdfb61/node_modules/.bin/desktop-commander"
+
+external_pid() {
+  python3 - <<'PY'
 import glob, os
 for path in glob.glob('/proc/[0-9]*/cmdline'):
     try:
+        pid = int(path.split('/')[2])
         raw = open(path, 'rb').read().replace(b'\\0', b' ').decode(errors='ignore')
         exe = os.path.basename(os.readlink(path.replace('/cmdline', '/exe')))
-        if exe == 'node' and 'desktop-commander' in raw and ' remote' in raw:
+        if exe == 'node' and '@wonderwhy-er/desktop-commander/dist/index.js' in raw:
+            print(pid)
             raise SystemExit(0)
-    except (OSError, ProcessLookupError):
+    except (OSError, ProcessLookupError, ValueError):
         pass
 raise SystemExit(1)
 PY
-then
-  notify-send 'Desktop Commander' 'Sudah berjalan; tidak membuat proses kedua.'
-  exit 0
-fi
+}
 
-mkdir -p "$HOME/.local/state/desktop-commander"
-nohup "$HOME/.npm/_npx/4b4c857f6efdfb61/node_modules/.bin/desktop-commander" remote \
-  >> "$HOME/.local/state/desktop-commander/remote.log" 2>&1 \
-  </dev/null &
-notify-send 'Desktop Commander' 'Proses remote sedang dijalankan di latar belakang.'
+managed_running() {
+  [[ -f "$PID_FILE" ]] || return 1
+  local pid
+  pid="$(cat "$PID_FILE")"
+  kill -0 "$pid" 2>/dev/null
+}
+
+state() {
+  if managed_running; then
+    echo managed
+  elif external_pid >/dev/null 2>&1; then
+    echo external
+  else
+    rm -f "$PID_FILE"
+    echo stopped
+  fi
+}
+
+mkdir -p "$STATE_DIR"
+
+case "${1:-status}" in
+  status)
+    state
+    ;;
+  start)
+    current="$(state)"
+    if [[ "$current" == stopped ]]; then
+      if [[ ! -x "$BIN" ]]; then
+        notify 'Desktop Commander' 'Executable tidak ditemukan. Periksa instalasi npm.'
+        echo stopped
+        exit 1
+      fi
+      setsid "$BIN" remote >> "$LOG_FILE" 2>&1 </dev/null &
+      echo "$!" > "$PID_FILE"
+      sleep 0.3
+      current="$(state)"
+      notify 'Desktop Commander' 'Remote dijalankan di latar belakang.'
+    else
+      notify 'Desktop Commander' 'Sudah aktif; tidak membuat proses duplikat.'
+    fi
+    echo "$current"
+    ;;
+  stop)
+    current="$(state)"
+    if [[ "$current" == managed ]]; then
+      pid="$(cat "$PID_FILE")"
+      kill -TERM -- "-$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null || true
+      for _ in {1..20}; do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+      done
+      kill -KILL -- "-$pid" 2>/dev/null || true
+      rm -f "$PID_FILE"
+      notify 'Desktop Commander' 'Remote yang dikelola tombol dihentikan.'
+      current=stopped
+    elif [[ "$current" == external ]]; then
+      notify 'Desktop Commander' 'Sesi aktif dikelola koneksi ChatGPT. Tidak dihentikan agar koneksi tidak terputus.'
+    fi
+    echo "$current"
+    ;;
+  *)
+    echo "Usage: $0 {status|start|stop}" >&2
+    exit 2
+    ;;
+esac

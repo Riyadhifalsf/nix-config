@@ -20,6 +20,12 @@ in
   home.username = "babeh";
   home.homeDirectory = "/home/babeh";
 
+  # Desktop Commander Quick Settings ON/OFF controller.
+  home.file.".local/bin/start-desktop-commander-remote" = {
+    source = ../scripts/start-desktop-commander-remote;
+    executable = true;
+  };
+
   # WhiteSur reproduces the macOS Big Sur / Sonoma look for GTK apps.
   gtk = {
     enable = true;
@@ -123,33 +129,12 @@ in
       disable-user-extensions = false;
       enabled-extensions = [
         "user-theme@gnome-shell-extensions.gcampax.github.com"
-        "dash-to-dock@micxgx.gmail.com"
+        "desktop-commander-toggle@babeh"
       ];
     };
 
     "org/gnome/shell/extensions/user-theme" = {
       name = "WhiteSur-Dark";
-    };
-
-    # A centered, always-visible macOS-style dock.
-    "org/gnome/shell/extensions/dash-to-dock" = {
-      dock-position = "BOTTOM";
-      dock-fixed = true;
-      autohide = false;
-      intellihide = false;
-      intellihide-mode = "FOCUS_APPLICATION_WINDOWS";
-      autohide-in-fullscreen = true;
-      dash-max-icon-size = 48;
-      transparency-mode = "FIXED";
-      background-opacity = 0.24;
-      running-indicator-style = "DOTS";
-      apply-custom-theme = true;
-      custom-theme-shrink = true;
-      show-trash = true;
-      show-mounts = false;
-      show-show-apps-button = true;
-      show-apps-at-top = false;
-      extend-height = false;
     };
   };
 
