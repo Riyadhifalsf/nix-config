@@ -78,6 +78,19 @@ in
       button-layout = "close,minimize,maximize:";
     };
 
+    # Open GNOME Files with the familiar Windows + E shortcut.
+    "org/gnome/settings-daemon/plugins/media-keys" = {
+      custom-keybindings = [
+        "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/file-manager/"
+      ];
+    };
+
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/file-manager" = {
+      name = "File Manager";
+      command = "nautilus --new-window";
+      binding = "<Super>e";
+    };
+
     "org/gnome/settings-daemon/plugins/power" = {
       sleep-inactive-ac-type = "nothing";
       sleep-inactive-ac-timeout = lib.hm.gvariant.mkInt32 0;
@@ -121,6 +134,7 @@ in
 
   home.packages = with pkgs; [
     # Daily applications
+    google-chrome
     keepassxc
     bitwarden-desktop
     vscode
