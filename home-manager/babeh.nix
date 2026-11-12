@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 let
-  blueWallpaper = "file:///etc/wallpaper-blue-night.jpg";
+  blueWallpaper = "file:///etc/gdm-background.jpg";
 
   whiteSurTheme = pkgs.whitesur-gtk-theme.override {
     colorVariants = [ "Dark" ];
