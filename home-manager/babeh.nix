@@ -103,7 +103,7 @@ in
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal" = {
       name = "Terminal";
       command = "kitty";
-      binding = "<Super>t";
+      binding = "<Super>Return";
     };
 
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/settings" = {
