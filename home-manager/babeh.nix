@@ -140,7 +140,18 @@ in
       binding = "<Super>i";
     };
 
+    # Keep the display awake indefinitely: no idle blanking, dimming, or lock screen.
+    "org/gnome/desktop/session" = {
+      idle-delay = lib.hm.gvariant.mkUint32 0;
+    };
+
+    "org/gnome/desktop/screensaver" = {
+      idle-activation-enabled = false;
+      lock-enabled = false;
+    };
+
     "org/gnome/settings-daemon/plugins/power" = {
+      idle-dim = false;
       sleep-inactive-ac-type = "nothing";
       sleep-inactive-ac-timeout = lib.hm.gvariant.mkInt32 0;
       sleep-inactive-battery-type = "nothing";
