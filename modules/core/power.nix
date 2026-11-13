@@ -10,9 +10,13 @@
     AllowHybridSleep=no
   '';
 
-  # Do not let systemd-logind initiate sleep after an idle timeout.
+  # Never suspend the laptop when the lid is closed, on battery or AC.
+  # Also ignore lid events while docked or connected to an external display.
   services.logind.extraConfig = ''
     IdleAction=ignore
     IdleActionSec=0
+    HandleLidSwitch=ignore
+    HandleLidSwitchExternalPower=ignore
+    HandleLidSwitchDocked=ignore
   '';
 }
