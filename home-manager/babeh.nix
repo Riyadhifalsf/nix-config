@@ -75,9 +75,6 @@ in
     gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
   };
 
-  # Kitty terminal styling: match WhiteSur Dark while retaining GNOME titlebar controls.
-  home.file.".config/kitty/kitty.conf".source = ../config/kitty/kitty.conf;
-
   dconf.settings = {
     "org/gnome/desktop/background" = {
       picture-uri = blueWallpaper;
@@ -130,7 +127,7 @@ in
 
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/terminal" = {
       name = "Terminal";
-      command = "kitty";
+      command = "kgx";
       binding = "<Super>Return";
     };
 
@@ -190,7 +187,6 @@ in
     lutris
     wine
     unrar
-    kitty
 
     # Fast, user-friendly terminal utilities.
     eza
