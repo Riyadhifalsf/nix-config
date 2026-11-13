@@ -140,6 +140,33 @@ let
     0 0 24px rgba(255, 255, 255, 0.14),
     0 10px 28px rgba(0, 0, 0, 0.26) !important;
 }
+
+/* Floating top bar with inward-rounded lower ends, matching the glass menu. */
+#panel {
+  margin: 0 14px !important;
+  border-radius: 0 0 30px 30px !important;
+  background-color: rgba(18, 25, 38, 0.48) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  border-top: 0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    0 0 9px rgba(255, 255, 255, 0.13),
+    0 8px 24px rgba(0, 0, 0, 0.22) !important;
+}
+
+#panel .panel-button {
+  border-radius: 18px !important;
+  transition-duration: 180ms;
+}
+
+#panel .panel-button:hover,
+#panel .panel-button:active,
+#panel .panel-button:focus {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 8px rgba(255, 255, 255, 0.16) !important;
+}
 CSS
       fi
     '';
