@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.lazy-workspaces" path="/org/gnome/shell/extensions/lazy-workspaces/">
+    <key name="switch-to-workspace-4" type="as"><default>['&lt;Super&gt;4']</default></key>
+    <key name="switch-to-workspace-5" type="as"><default>['&lt;Super&gt;5']</default></key>
+    <key name="switch-to-workspace-6" type="as"><default>['&lt;Super&gt;6']</default></key>
+    <key name="switch-to-workspace-7" type="as"><default>['&lt;Super&gt;7']</default></key>
+    <key name="switch-to-workspace-8" type="as"><default>['&lt;Super&gt;8']</default></key>
+    <key name="switch-to-workspace-9" type="as"><default>['&lt;Super&gt;9']</default></key>
+    <key name="switch-to-workspace-10" type="as"><default>['&lt;Super&gt;0']</default></key>
+  </schema>
+</schemalist>

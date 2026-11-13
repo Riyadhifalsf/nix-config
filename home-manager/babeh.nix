@@ -141,19 +141,21 @@ let
     0 10px 28px rgba(0, 0, 0, 0.26) !important;
 }
 
-/* Floating top bar with inward-rounded lower ends, matching the glass menu. */
+/* Full-width glass top bar: its curved lower shoulders flow into fullscreen windows. */
 #panel {
-  margin: 0 14px !important;
-  border-radius: 0 0 30px 30px !important;
-  background-color: rgba(18, 25, 38, 0.48) !important;
+  margin: 0 !important;
+  border-radius: 0 0 34px 34px !important;
+  background-color: rgba(18, 25, 38, 0.44) !important;
   background-image: none !important;
   -st-background-effect: blur;
-  border: 1px solid rgba(255, 255, 255, 0.48) !important;
+  border: 1px solid rgba(255, 255, 255, 0.42) !important;
   border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.20),
-    0 0 9px rgba(255, 255, 255, 0.13),
-    0 8px 24px rgba(0, 0, 0, 0.22) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 12px rgba(255, 255, 255, 0.14),
+    0 8px 26px rgba(0, 0, 0, 0.20) !important;
 }
 
 #panel .panel-button {
@@ -373,27 +375,20 @@ in
       monospace-font-name = "Monospace 11";
     };
 
-    # Use ten fixed workspaces so Super+1 through Super+0 always exist.
+    # Keep only three workspaces available at startup. Extra workspaces are
+    # appended on demand by the lazy-workspaces GNOME Shell extension.
     "org/gnome/mutter" = {
       dynamic-workspaces = false;
     };
 
-    # Keep GNOME window controls on the right and expose all ten desktops.
     "org/gnome/desktop/wm/preferences" = {
       theme = "WhiteSur-Dark";
       button-layout = ":minimize,maximize,close";
-      num-workspaces = 10;
+      num-workspaces = 3;
       workspace-names = [
         "Workspace 1"
         "Workspace 2"
         "Workspace 3"
-        "Workspace 4"
-        "Workspace 5"
-        "Workspace 6"
-        "Workspace 7"
-        "Workspace 8"
-        "Workspace 9"
-        "Workspace 10"
       ];
     };
 
@@ -429,23 +424,16 @@ in
       "switch-to-workspace-1" = [ "<Super>1" ];
       "switch-to-workspace-2" = [ "<Super>2" ];
       "switch-to-workspace-3" = [ "<Super>3" ];
-      "switch-to-workspace-4" = [ "<Super>4" ];
-      "switch-to-workspace-5" = [ "<Super>5" ];
-      "switch-to-workspace-6" = [ "<Super>6" ];
-      "switch-to-workspace-7" = [ "<Super>7" ];
-      "switch-to-workspace-8" = [ "<Super>8" ];
-      "switch-to-workspace-9" = [ "<Super>9" ];
-      "switch-to-workspace-10" = [ "<Super>0" ];
       "move-to-workspace-1" = [ "<Super><Shift>1" ];
       "move-to-workspace-2" = [ "<Super><Shift>2" ];
       "move-to-workspace-3" = [ "<Super><Shift>3" ];
-      "move-to-workspace-4" = [ "<Super><Shift>4" ];
-      "move-to-workspace-5" = [ "<Super><Shift>5" ];
-      "move-to-workspace-6" = [ "<Super><Shift>6" ];
-      "move-to-workspace-7" = [ "<Super><Shift>7" ];
-      "move-to-workspace-8" = [ "<Super><Shift>8" ];
-      "move-to-workspace-9" = [ "<Super><Shift>9" ];
-      "move-to-workspace-10" = [ "<Super><Shift>0" ];
+      "move-to-workspace-4" = [ ];
+      "move-to-workspace-5" = [ ];
+      "move-to-workspace-6" = [ ];
+      "move-to-workspace-7" = [ ];
+      "move-to-workspace-8" = [ ];
+      "move-to-workspace-9" = [ ];
+      "move-to-workspace-10" = [ ];
     };
 
     # Handy Super-key shortcuts, with macOS-inspired conventions.
@@ -505,6 +493,7 @@ in
       enabled-extensions = [
         "user-theme@gnome-shell-extensions.gcampax.github.com"
         "desktop-commander-toggle@babeh"
+        "lazy-workspaces@babeh"
       ];
     };
 

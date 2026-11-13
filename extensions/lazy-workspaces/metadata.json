@@ -1,0 +1,7 @@
+{
+  "uuid": "lazy-workspaces@babeh",
+  "name": "Lazy Workspaces",
+  "description": "Create workspaces 4–10 only when their Super-number shortcut is pressed.",
+  "shell-version": ["47"],
+  "version": 1
+}

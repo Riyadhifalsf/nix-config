@@ -309,6 +309,12 @@
                     extension_dir="$out/share/gnome-shell/extensions/desktop-commander-toggle@babeh"
                     mkdir -p "$extension_dir"
                     cp ${./extensions/desktop-commander-toggle}/metadata.json ${./extensions/desktop-commander-toggle}/extension.js "$extension_dir/"
+
+                    lazy_extension_dir="$out/share/gnome-shell/extensions/lazy-workspaces@babeh"
+                    mkdir -p "$lazy_extension_dir/schemas"
+                    cp ${./extensions/lazy-workspaces}/metadata.json ${./extensions/lazy-workspaces}/extension.js "$lazy_extension_dir/"
+                    cp ${./extensions/lazy-workspaces}/schemas/org.gnome.shell.extensions.lazy-workspaces.gschema.xml "$lazy_extension_dir/schemas/"
+                    ${prev.glib.dev}/bin/glib-compile-schemas "$lazy_extension_dir/schemas"
                   '';
                 });
               })
