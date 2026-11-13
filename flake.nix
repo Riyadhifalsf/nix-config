@@ -91,12 +91,52 @@
                         inset 0 1px 0 rgba(255, 255, 255, 0.30),
                         0 0 0 2px rgba(255, 255, 255, 0.12);
                     }
-                    /* The Not Listed action gets the same subtle white glass outline. */
-                    .login-dialog-not-listed-button,
-                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
-                      border: 1px solid rgba(255, 255, 255, 0.48);
-                      border-radius: 14px;
-                      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+                    /* All GDM actions (Back, Cancel, Not Listed, and prompt buttons)
+                       share a translucent frosted-glass surface and white outline. */
+                    .login-dialog button,
+                    .login-dialog .button,
+                    .login-dialog .cancel-button,
+                    .login-dialog .login-dialog-button,
+                    .login-dialog .login-dialog-prompt-button,
+                    .login-dialog .login-dialog-not-listed-button {
+                      color: #ffffff;
+                      background-color: rgba(225, 238, 255, 0.10) !important;
+                      background-image: none !important;
+                      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+                      border-radius: 12px;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                        0 4px 14px rgba(0, 0, 0, 0.18);
+                      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+                      transition-duration: 180ms;
+                    }
+                    .login-dialog button:hover,
+                    .login-dialog .button:hover,
+                    .login-dialog .cancel-button:hover,
+                    .login-dialog .login-dialog-button:hover,
+                    .login-dialog .login-dialog-prompt-button:hover,
+                    .login-dialog .login-dialog-not-listed-button:hover {
+                      background-color: rgba(255, 255, 255, 0.20) !important;
+                      border-color: rgba(255, 255, 255, 0.96) !important;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+                        0 6px 18px rgba(0, 0, 0, 0.22);
+                    }
+                    .login-dialog button:focus,
+                    .login-dialog .button:focus,
+                    .login-dialog .cancel-button:focus,
+                    .login-dialog .login-dialog-button:focus,
+                    .login-dialog .login-dialog-prompt-button:focus,
+                    .login-dialog .login-dialog-not-listed-button:focus {
+                      border-color: #ffffff !important;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+                        0 0 0 2px rgba(255, 255, 255, 0.20),
+                        0 6px 18px rgba(0, 0, 0, 0.20);
+                    }
+                    /* Not Listed also gets a little extra glass depth. */
+                    .login-dialog-not-listed-button {
+                      background-color: rgba(225, 238, 255, 0.08) !important;
                     }
                     .login-dialog-not-listed-button {
                       background-color: rgba(225, 238, 255, 0.08);
@@ -127,7 +167,7 @@
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
                       background-color: rgba(220, 235, 255, 0.14) !important;
-                      border: 1px solid rgba(230, 242, 255, 0.42);
+                      border: 1px solid rgba(255, 255, 255, 0.92);
                       border-radius: 18px;
                       box-shadow:
                         inset 0 1px 0 rgba(255, 255, 255, 0.30),
@@ -135,7 +175,7 @@
                     }
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover {
                       background-color: rgba(220, 235, 255, 0.09) !important;
-                      border: 1px solid rgba(230, 242, 255, 0.28);
+                      border: 1px solid rgba(255, 255, 255, 0.62);
                       border-radius: 18px;
                     }
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon {

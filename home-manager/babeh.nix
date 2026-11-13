@@ -90,10 +90,10 @@ in
     # Keep the native right-side order and all other WhiteSur decorations.
     gtk3.extraCss = ''
       headerbar .titlebutton {
-        min-width: 12px;
-        min-height: 12px;
+        min-width: 9px;
+        min-height: 9px;
         padding: 0;
-        margin: 0 4px;
+        margin: 0 3px;
         border-radius: 999px;
         box-shadow: none;
       }
@@ -111,10 +111,10 @@ in
     gtk4.extraCss = ''
       terminal { padding: 12px 16px; }
       headerbar windowcontrols button {
-        min-width: 12px;
-        min-height: 12px;
+        min-width: 9px;
+        min-height: 9px;
         padding: 0;
-        margin: 0 4px;
+        margin: 0 3px;
         border-radius: 999px;
         box-shadow: none;
       }
