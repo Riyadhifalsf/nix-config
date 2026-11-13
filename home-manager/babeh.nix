@@ -122,9 +122,21 @@ in
       button-layout = ":minimize,maximize,close";
     };
 
-    # Close the focused window with the familiar Super+Q shortcut.
+    # Keyboard shortcuts for window management, app switching, and workspaces.
     "org/gnome/desktop/wm/keybindings" = {
       close = [ "<Super>q" ];
+      minimize = [ "<Super>h" ];
+      maximize = [ "<Super>Up" ];
+      unmaximize = [ "<Super>Down" ];
+      show-desktop = [ "<Super>d" ];
+      switch-applications = [ "<Super>Tab" ];
+      switch-applications-backward = [ "<Shift><Super>Tab" ];
+      switch-windows = [ "<Super>grave" ];
+      switch-windows-backward = [ "<Shift><Super>grave" ];
+      switch-to-workspace-left = [ "<Super>Page_Up" ];
+      switch-to-workspace-right = [ "<Super>Page_Down" ];
+      move-to-workspace-left = [ "<Super><Shift>Page_Up" ];
+      move-to-workspace-right = [ "<Super><Shift>Page_Down" ];
     };
 
     # Handy Super-key shortcuts, with macOS-inspired conventions.
