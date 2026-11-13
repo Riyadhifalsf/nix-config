@@ -57,6 +57,9 @@ in
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
   };
 
+  # Kitty terminal styling: match WhiteSur Dark while retaining GNOME titlebar controls.
+  home.file.".config/kitty/kitty.conf".source = ../config/kitty/kitty.conf;
+
   dconf.settings = {
     "org/gnome/desktop/background" = {
       picture-uri = blueWallpaper;
@@ -65,7 +68,7 @@ in
     };
 
     "org/gnome/desktop/peripherals/touchpad" = {
-      natural-scroll = false;
+      natural-scroll = true;
     };
 
     "org/gnome/desktop/interface" = {
@@ -79,8 +82,9 @@ in
       monospace-font-name = "Monospace 11";
     };
 
-    # macOS traffic-light controls on the left side of each window.
+    # WhiteSur window decorations with macOS traffic-light controls on the left.
     "org/gnome/desktop/wm/preferences" = {
+      theme = "WhiteSur-Dark";
       button-layout = "close,minimize,maximize:";
     };
 

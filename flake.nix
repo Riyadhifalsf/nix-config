@@ -52,10 +52,18 @@
                       printf '%s\n' '    <file>org/gnome/shell/theme/gdm-background.jpg</file>' >> "$xml"
                       printf '%s\n' '  </gresource>' '</gresources>' >> "$xml"
 
-                      cat >> "$work/org/gnome/shell/theme/gnome-shell-dark.css" <<'CSS'
+                      # Apply the greeter background to both color-scheme variants.
+                      # GDM may load either stylesheet depending on its greeter theme state.
+                      for stylesheet in gnome-shell-dark.css gnome-shell-light.css; do
+                        cat >> "$work/org/gnome/shell/theme/$stylesheet" <<'CSS'
+                    /* GDM 44+ draws the greeter on .login-dialog itself. */
                     .login-dialog {
-                      background-color: transparent;
+                      background: #2e3436 url("resource:///org/gnome/shell/theme/gdm-background.jpg");
+                      background-size: cover;
+                      background-repeat: no-repeat;
+                      background-position: center;
                     }
+                    /* Keep the same image for the lock-screen background. */
                     #lockDialogGroup {
                       background: #2e3436 url("resource:///org/gnome/shell/theme/gdm-background.jpg");
                       background-size: cover;
@@ -63,9 +71,16 @@
                       background-position: center;
                     }
                     CSS
+                      done
                       ${prev.glib.dev}/bin/glib-compile-resources --sourcedir="$work" --target="$theme.new" "$xml" || exit 1
                       mv "$theme.new" "$theme" || exit 1
                     fi
+
+                    # GNOME Shell scans extensions from its own compiled-in data directory.
+                    # Bundle this custom extension into the Shell output, not only systemPackages.
+                    extension_dir="$out/share/gnome-shell/extensions/desktop-commander-toggle@babeh"
+                    mkdir -p "$extension_dir"
+                    cp ${./extensions/desktop-commander-toggle}/metadata.json ${./extensions/desktop-commander-toggle}/extension.js "$extension_dir/"
                   '';
                 });
               })
