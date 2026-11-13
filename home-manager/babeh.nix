@@ -82,9 +82,9 @@ in
     };
 
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk3.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
+    gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk4.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
+    gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
 
     # Add breathing room around text inside GNOME Console's VTE terminal.
     gtk4.extraCss = ''
@@ -116,10 +116,10 @@ in
       monospace-font-name = "Monospace 11";
     };
 
-    # Match the macOS-style left-side window controls used by WhiteSur.
+    # Keep GNOME window controls on the right.
     "org/gnome/desktop/wm/preferences" = {
       theme = "WhiteSur-Dark";
-      button-layout = "close,minimize,maximize:";
+      button-layout = ":minimize,maximize,close";
     };
 
     # Keyboard shortcuts for window management, app switching, and workspaces.
