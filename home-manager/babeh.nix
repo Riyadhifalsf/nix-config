@@ -3,12 +3,92 @@
 let
   blueWallpaper = "file:///etc/gdm-background.jpg";
 
-  whiteSurTheme = pkgs.whitesur-gtk-theme.override {
+  # Extend WhiteSur's actual GNOME Shell stylesheet (not GTK CSS) so the
+  # Quick Settings popup and its nested controls get a consistent glass look.
+  whiteSurTheme = (pkgs.whitesur-gtk-theme.override {
     colorVariants = [ "Dark" ];
     iconVariant = "apple";
     panelOpacity = "45";
     panelSize = "default";
-  };
+  }).overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      shell_css="$out/share/themes/WhiteSur-Dark/gnome-shell/gnome-shell.css"
+      if [ -f "$shell_css" ]; then
+        cat >> "$shell_css" <<'CSS'
+
+/* Babeh glass Quick Settings: translucent surfaces, blur, and neutral white states. */
+.quick-settings {
+  background-color: rgba(18, 25, 38, 0.42) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
+  border-radius: 26px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 36px rgba(0, 0, 0, 0.28) !important;
+}
+
+.quick-settings .quick-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow,
+.quick-settings .quick-settings-system-item .icon-button,
+.quick-settings .quick-settings-system-item .button,
+.quick-settings .quick-slider .slider-bin {
+  background-color: rgba(255, 255, 255, 0.075) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.quick-settings .quick-toggle:hover,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
+.quick-settings .quick-settings-system-item .icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.55) !important;
+}
+
+.quick-settings .quick-toggle:checked,
+.quick-settings .quick-toggle:checked:hover,
+.quick-settings .quick-toggle:checked:active,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:active {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.23) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 3px 12px rgba(0, 0, 0, 0.16) !important;
+}
+
+.quick-settings .quick-toggle-menu {
+  background-color: rgba(18, 25, 38, 0.48) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border: 1px solid rgba(255, 255, 255, 0.58) !important;
+  border-radius: 22px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20), 0 10px 28px rgba(0, 0, 0, 0.24) !important;
+}
+
+.quick-settings .quick-toggle-menu .popup-menu-item:hover,
+.quick-settings .quick-toggle-menu .popup-menu-item:focus,
+.quick-settings .quick-toggle-menu .popup-menu-item.selected {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+.quick-settings .quick-toggle-menu .header .icon.active {
+  color: #ffffff !important;
+  background-color: rgba(255, 255, 255, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+}
+
+.quick-settings .quick-slider .slider-bin {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+CSS
+      fi
+    '';
+  });
 in
 {
   imports = [
