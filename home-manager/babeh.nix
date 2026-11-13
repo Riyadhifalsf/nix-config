@@ -106,6 +106,25 @@ let
   -st-background-effect: blur;
 }
 
+/* Compact Quick Settings action buttons, matching Firefox Monterey traffic lights:
+   16px circular targets with a 4px horizontal breathing gap. */
+.quick-settings .quick-menu-toggle .quick-toggle-arrow,
+.quick-settings .quick-settings-system-item .icon-button {
+  min-width: 16px !important;
+  min-height: 16px !important;
+  max-width: 16px !important;
+  max-height: 16px !important;
+  padding: 0 !important;
+  margin: 0 2px !important;
+  border-radius: 999px !important;
+  background-clip: padding-box;
+}
+
+.quick-settings .quick-menu-toggle .quick-toggle-arrow > StIcon,
+.quick-settings .quick-settings-system-item .icon-button > StIcon {
+  icon-size: 10px !important;
+}
+
 /* Luminous glass finish: soft white bloom around the panel and controls. */
 .quick-settings {
   border-color: rgba(255, 255, 255, 0.88) !important;
