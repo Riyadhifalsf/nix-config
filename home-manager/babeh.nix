@@ -305,44 +305,60 @@ in
     # GTK4 / WhiteSur sets 16px button artwork and 16px minimums. Override the
     # exact button states, including their background images, not just the child image.
     gtk4.extraCss = ''
-      /* VTE GTK CSS node names across VTE/GTK versions. */
-      terminal,
+      /* KGX 47 uses GTK4 + VTE 0.78. Apply real inset to the terminal node. */
       vte-terminal,
-      VteTerminal {
-        padding: 18px 24px !important;
+      vte-terminal.terminal {
+        padding: 20px 28px !important;
+        background-clip: padding-box;
       }
-      headerbar.titlebar windowcontrols {
-        border-spacing: 2px !important;
-        padding: 0 2px !important;
-      }
-      headerbar.titlebar windowcontrols button.close,
-      headerbar.titlebar windowcontrols button.close:hover,
-      headerbar.titlebar windowcontrols button.close:focus,
-      headerbar.titlebar windowcontrols button.close:active,
-      headerbar.titlebar windowcontrols button.close:backdrop,
-      headerbar.titlebar windowcontrols button.maximize,
-      headerbar.titlebar windowcontrols button.maximize:hover,
-      headerbar.titlebar windowcontrols button.maximize:focus,
-      headerbar.titlebar windowcontrols button.maximize:active,
-      headerbar.titlebar windowcontrols button.maximize:backdrop,
-      headerbar.titlebar windowcontrols button.minimize,
-      headerbar.titlebar windowcontrols button.minimize:hover,
-      headerbar.titlebar windowcontrols button.minimize:focus,
-      headerbar.titlebar windowcontrols button.minimize:active,
-      headerbar.titlebar windowcontrols button.minimize:backdrop {
-        min-width: 6px !important;
-        min-height: 6px !important;
-        max-width: 6px !important;
-        max-height: 6px !important;
+
+      /* GTK4/libadwaita window controls: compact macOS traffic-light dots. */
+      windowcontrols > button.close,
+      windowcontrols > button.close:hover,
+      windowcontrols > button.close:active,
+      windowcontrols > button.close:focus,
+      windowcontrols > button.minimize,
+      windowcontrols > button.minimize:hover,
+      windowcontrols > button.minimize:active,
+      windowcontrols > button.minimize:focus,
+      windowcontrols > button.maximize,
+      windowcontrols > button.maximize:hover,
+      windowcontrols > button.maximize:active,
+      windowcontrols > button.maximize:focus,
+      headerbar windowcontrols > button.close,
+      headerbar windowcontrols > button.minimize,
+      headerbar windowcontrols > button.maximize {
+        min-width: 9px !important;
+        min-height: 9px !important;
+        max-width: 9px !important;
+        max-height: 9px !important;
         padding: 0 !important;
-        margin: 0 2px !important;
+        margin: 0 3px !important;
         border: 0 !important;
         border-radius: 999px !important;
         background-image: none !important;
-        background-size: 6px 6px !important;
+        background-size: 9px 9px !important;
         box-shadow: none !important;
       }
-      headerbar.titlebar windowcontrols button > image {
+
+      windowcontrols > button.close,
+      windowcontrols > button.close:hover,
+      headerbar windowcontrols > button.close {
+        background-color: #ff5f57 !important;
+      }
+      windowcontrols > button.minimize,
+      windowcontrols > button.minimize:hover,
+      headerbar windowcontrols > button.minimize {
+        background-color: #febc2e !important;
+      }
+      windowcontrols > button.maximize,
+      windowcontrols > button.maximize:hover,
+      headerbar windowcontrols > button.maximize {
+        background-color: #28c840 !important;
+      }
+
+      windowcontrols > button > image,
+      headerbar windowcontrols button > image {
         min-width: 0 !important;
         min-height: 0 !important;
         max-width: 0 !important;
@@ -352,13 +368,8 @@ in
         margin: 0 !important;
         opacity: 0 !important;
       }
-      headerbar.titlebar windowcontrols button.close,
-      headerbar.titlebar windowcontrols button.close:hover { background-color: #ff5f57 !important; }
-      headerbar.titlebar windowcontrols button.minimize,
-      headerbar.titlebar windowcontrols button.minimize:hover { background-color: #febc2e !important; }
-      headerbar.titlebar windowcontrols button.maximize,
-      headerbar.titlebar windowcontrols button.maximize:hover { background-color: #28c840 !important; }
     '';
+
   };
 
   dconf.settings = {
