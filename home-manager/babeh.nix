@@ -86,12 +86,24 @@ let
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
 }
 
-/* Stronger frosted backdrop for the entire Quick Settings surface. */
+/* Strong frosted-glass backdrop: keep the panel highly transparent so the
+   Shell blur remains clearly visible instead of being covered by a dark fill. */
 .quick-settings {
-  background-color: rgba(18, 25, 38, 0.24) !important;
+  background-color: rgba(18, 25, 38, 0.10) !important;
   background-image: none !important;
   -st-background-effect: blur;
-  border-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.quick-settings .quick-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow,
+.quick-settings .quick-settings-system-item .icon-button,
+.quick-settings .quick-settings-system-item .button,
+.quick-settings .quick-slider .slider-bin {
+  background-color: rgba(255, 255, 255, 0.045) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
 }
 
 /* Luminous glass finish: soft white bloom around the panel and controls. */
