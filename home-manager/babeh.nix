@@ -26,6 +26,21 @@ in
     executable = true;
   };
 
+  # Run Desktop Commander as a user service so Quick Settings can reliably
+  # start and stop the complete npm/node process tree without duplicates.
+  systemd.user.services.desktop-commander = {
+    Unit = {
+      Description = "Desktop Commander Remote MCP";
+      After = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = "/usr/local/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
   # WhiteSur reproduces the macOS Big Sur / Sonoma look for GTK apps.
   gtk = {
     enable = true;
