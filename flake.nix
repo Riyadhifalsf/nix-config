@@ -3,16 +3,13 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";
-    # Keep the OS on 24.11, but source Google Chrome from a current channel
-    # because Google's download server removes older Chrome .deb releases.
-    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-24.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, ... }:
+  outputs = { nixpkgs, home-manager, ... }:
     let
       system = "x86_64-linux";
     in
@@ -23,11 +20,6 @@
           {
             nixpkgs.overlays = [
               (final: prev: {
-                google-chrome = (import nixpkgs-unstable {
-                  inherit system;
-                  config.allowUnfree = true;
-                }).google-chrome;
-
                 # GNOME 45+ renders the GDM greeter background from the
                 # compiled Shell theme, not from the desktop wallpaper dconf key.
                 gnome-shell = prev.gnome-shell.overrideAttrs (old: {

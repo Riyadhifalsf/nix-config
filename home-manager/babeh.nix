@@ -17,6 +17,18 @@ in
   ];
 
   home.stateVersion = "24.11";
+
+  # Make Firefox the default browser for web links and HTML documents.
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "text/html" = [ "firefox.desktop" ];
+      "application/xhtml+xml" = [ "firefox.desktop" ];
+      "application/xml" = [ "firefox.desktop" ];
+      "x-scheme-handler/http" = [ "firefox.desktop" ];
+      "x-scheme-handler/https" = [ "firefox.desktop" ];
+    };
+  };
   home.username = "babeh";
   home.homeDirectory = "/home/babeh";
 
@@ -110,6 +122,11 @@ in
       button-layout = ":minimize,maximize,close";
     };
 
+    # Close the focused window with the familiar Super+Q shortcut.
+    "org/gnome/desktop/wm/keybindings" = {
+      close = [ "<Super>q" ];
+    };
+
     # Handy Super-key shortcuts, with macOS-inspired conventions.
     "org/gnome/settings-daemon/plugins/media-keys" = {
       custom-keybindings = [
@@ -122,7 +139,7 @@ in
 
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/browser" = {
       name = "Web Browser";
-      command = "google-chrome-stable";
+      command = "firefox";
       binding = "<Super>b";
     };
 
@@ -177,7 +194,6 @@ in
 
   home.packages = with pkgs; [
     # Daily applications
-    google-chrome
     keepassxc
     bitwarden-desktop
     vscode
