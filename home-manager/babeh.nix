@@ -86,6 +86,14 @@ let
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
 }
 
+/* Stronger frosted backdrop for the entire Quick Settings surface. */
+.quick-settings {
+  background-color: rgba(18, 25, 38, 0.24) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border-color: rgba(255, 255, 255, 0.88) !important;
+}
+
 /* Luminous glass finish: soft white bloom around the panel and controls. */
 .quick-settings {
   border-color: rgba(255, 255, 255, 0.88) !important;
