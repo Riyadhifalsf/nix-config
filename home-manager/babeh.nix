@@ -92,7 +92,7 @@ let
   background-color: rgba(18, 25, 38, 0.10) !important;
   background-image: none !important;
   -st-background-effect: blur;
-  border-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
 }
 
 .quick-settings .quick-toggle,
@@ -127,12 +127,12 @@ let
 
 /* Luminous glass finish: soft white bloom around the panel and controls. */
 .quick-settings {
-  border-color: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.42),
-    0 0 8px rgba(255, 255, 255, 0.22),
-    0 0 22px rgba(255, 255, 255, 0.16),
-    0 12px 36px rgba(0, 0, 0, 0.30) !important;
+    inset 0 1px 1px rgba(255, 255, 255, 0.16),
+    0 0 7px rgba(255, 255, 255, 0.07),
+    0 0 16px rgba(255, 255, 255, 0.045),
+    0 12px 30px rgba(0, 0, 0, 0.24) !important;
 }
 
 .quick-settings .quick-toggle,
@@ -141,19 +141,18 @@ let
 .quick-settings .quick-slider .slider-bin {
   transition-duration: 180ms;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.20),
-    0 0 5px rgba(255, 255, 255, 0.10) !important;
+    inset 0 1px 1px rgba(255, 255, 255, 0.10),
+    0 0 4px rgba(255, 255, 255, 0.045) !important;
 }
 
 .quick-settings .quick-toggle:hover,
 .quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
 .quick-settings .quick-settings-system-item .icon-button:hover {
-  border-color: rgba(255, 255, 255, 0.92) !important;
-  background-color: rgba(255, 255, 255, 0.20) !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  background-color: rgba(255, 255, 255, 0.10) !important;
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.36),
-    0 0 8px rgba(255, 255, 255, 0.42),
-    0 0 18px rgba(255, 255, 255, 0.24) !important;
+    inset 0 1px 2px rgba(255, 255, 255, 0.16),
+    0 0 6px rgba(255, 255, 255, 0.10) !important;
 }
 
 .quick-settings .quick-toggle:checked,
@@ -162,22 +161,21 @@ let
 .quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
 .quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
 .quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:active {
-  border-color: rgba(255, 255, 255, 1) !important;
-  background-color: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.58) !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.52),
-    0 0 9px rgba(255, 255, 255, 0.58),
-    0 0 22px rgba(255, 255, 255, 0.34),
-    0 0 34px rgba(255, 255, 255, 0.16) !important;
+    inset 0 1px 2px rgba(255, 255, 255, 0.20),
+    0 0 7px rgba(255, 255, 255, 0.12),
+    0 0 14px rgba(255, 255, 255, 0.06) !important;
 }
 
 .quick-settings .quick-toggle-menu {
-  border-color: rgba(255, 255, 255, 0.82) !important;
+  border-color: rgba(255, 255, 255, 0.36) !important;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.34),
-    0 0 9px rgba(255, 255, 255, 0.20),
-    0 0 24px rgba(255, 255, 255, 0.14),
-    0 10px 28px rgba(0, 0, 0, 0.26) !important;
+    inset 0 1px 1px rgba(255, 255, 255, 0.14),
+    0 0 7px rgba(255, 255, 255, 0.07),
+    0 0 16px rgba(255, 255, 255, 0.045),
+    0 10px 26px rgba(0, 0, 0, 0.22) !important;
 }
 
 /* Slightly floating glass panel with outward-rounded lower ends. */
