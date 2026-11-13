@@ -60,17 +60,51 @@
                       background-repeat: no-repeat;
                       background-position: center;
                     }
-                    /* Slightly translucent password field with cool blue accents. */
+                    /* Frosted-glass password form shown after selecting a profile. */
+                    .login-dialog-prompt,
+                    .login-dialog-prompt-container {
+                      background-color: rgba(225, 238, 255, 0.10);
+                      background-image: none;
+                      border: 1px solid rgba(255, 255, 255, 0.72);
+                      border-radius: 16px;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+                        0 10px 30px rgba(0, 0, 0, 0.22);
+                      padding: 12px;
+                    }
                     .login-dialog-prompt-entry {
-                      background-color: rgba(10, 24, 48, 0.62);
-                      color: #f1f6ff;
-                      border: 1px solid rgba(135, 180, 230, 0.48);
-                      border-radius: 10px;
-                      box-shadow: inset 0 1px 0 rgba(220, 238, 255, 0.08);
+                      background-color: rgba(8, 18, 34, 0.30) !important;
+                      background-image: none;
+                      color: #ffffff;
+                      border: 1px solid rgba(255, 255, 255, 0.82);
+                      border-radius: 12px;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                        0 3px 12px rgba(0, 0, 0, 0.14);
+                      caret-color: #ffffff;
+                      selection-background-color: rgba(180, 215, 255, 0.42);
                     }
                     .login-dialog-prompt-entry:focus {
-                      background-color: rgba(14, 32, 60, 0.76);
-                      border-color: rgba(155, 200, 248, 0.82);
+                      background-color: rgba(8, 18, 34, 0.42) !important;
+                      border: 1px solid rgba(255, 255, 255, 0.98);
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.30),
+                        0 0 0 2px rgba(255, 255, 255, 0.12);
+                    }
+                    /* The Not Listed action gets the same subtle white glass outline. */
+                    .login-dialog-not-listed-button,
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+                      border: 1px solid rgba(255, 255, 255, 0.48);
+                      border-radius: 14px;
+                      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+                    }
+                    .login-dialog-not-listed-button {
+                      background-color: rgba(225, 238, 255, 0.08);
+                      color: #ffffff;
+                    }
+                    .login-dialog-not-listed-button:hover {
+                      background-color: rgba(225, 238, 255, 0.16);
+                      border-color: rgba(255, 255, 255, 0.82);
                     }
                     /*
                      * GDM 47 profile tiles use this exact nested selector.

@@ -86,32 +86,42 @@ in
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
 
-    # Give only the three window-control buttons the classic macOS traffic-light colors.
-    # Keep their existing right-side order and preserve the WhiteSur theme elsewhere.
+    # Compact macOS traffic lights: small solid circles without glyphs.
+    # Keep the native right-side order and all other WhiteSur decorations.
     gtk3.extraCss = ''
-      headerbar windowcontrols button.close,
-      headerbar .titlebutton.close { background-color: #ff5f57; border: 1px solid #e0443e; border-radius: 999px; }
-      headerbar windowcontrols button.minimize,
-      headerbar .titlebutton.minimize { background-color: #febc2e; border: 1px solid #d89e24; border-radius: 999px; }
-      headerbar windowcontrols button.maximize,
-      headerbar .titlebutton.maximize { background-color: #28c840; border: 1px solid #1aab29; border-radius: 999px; }
-      headerbar windowcontrols button.close:hover,
+      headerbar .titlebutton {
+        min-width: 12px;
+        min-height: 12px;
+        padding: 0;
+        margin: 0 4px;
+        border-radius: 999px;
+        box-shadow: none;
+      }
+      headerbar .titlebutton image { opacity: 0; }
+      headerbar .titlebutton.close { background-color: #ff5f57; border: 1px solid #e0443e; }
+      headerbar .titlebutton.minimize { background-color: #febc2e; border: 1px solid #d89e24; }
+      headerbar .titlebutton.maximize { background-color: #28c840; border: 1px solid #1aab29; }
       headerbar .titlebutton.close:hover { background-color: #ff7770; }
-      headerbar windowcontrols button.minimize:hover,
       headerbar .titlebutton.minimize:hover { background-color: #ffd05a; }
-      headerbar windowcontrols button.maximize:hover,
       headerbar .titlebutton.maximize:hover { background-color: #4cdb60; }
     '';
 
-    # Add breathing room around text inside GNOME Console's VTE terminal.
-    # The same three-button colors are applied to GTK4 header bars.
+    # GTK4 window controls use the windowcontrols widget and child buttons.
+    # Keep each control compact and hide the symbolic X / dash / maximize glyph.
     gtk4.extraCss = ''
-      terminal {
-        padding: 12px 16px;
+      terminal { padding: 12px 16px; }
+      headerbar windowcontrols button {
+        min-width: 12px;
+        min-height: 12px;
+        padding: 0;
+        margin: 0 4px;
+        border-radius: 999px;
+        box-shadow: none;
       }
-      headerbar windowcontrols button.close { background-color: #ff5f57; border: 1px solid #e0443e; border-radius: 999px; }
-      headerbar windowcontrols button.minimize { background-color: #febc2e; border: 1px solid #d89e24; border-radius: 999px; }
-      headerbar windowcontrols button.maximize { background-color: #28c840; border: 1px solid #1aab29; border-radius: 999px; }
+      headerbar windowcontrols button image { opacity: 0; }
+      headerbar windowcontrols button.close { background-color: #ff5f57; border: 1px solid #e0443e; }
+      headerbar windowcontrols button.minimize { background-color: #febc2e; border: 1px solid #d89e24; }
+      headerbar windowcontrols button.maximize { background-color: #28c840; border: 1px solid #1aab29; }
       headerbar windowcontrols button.close:hover { background-color: #ff7770; }
       headerbar windowcontrols button.minimize:hover { background-color: #ffd05a; }
       headerbar windowcontrols button.maximize:hover { background-color: #4cdb60; }
