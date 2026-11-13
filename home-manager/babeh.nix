@@ -181,7 +181,7 @@ let
 /* Slightly floating glass panel with outward-rounded lower ends. */
 #panel {
   margin: 0 8px !important;
-  border-radius: 0 0 20px 20px !important;
+  border-radius: 12px !important;
   background-color: rgba(18, 25, 38, 0.44) !important;
   background-image: none !important;
   -st-background-effect: blur;
