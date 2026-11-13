@@ -156,12 +156,8 @@ let
   background-color: rgba(18, 25, 38, 0.44) !important;
   background-image: none !important;
   -st-background-effect: blur;
-  border: 1px solid rgba(255, 255, 255, 0.42) !important;
-  border-top: 0 !important;
-  border-left: 0 !important;
-  border-right: 0 !important;
+  border: 0 !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
     0 0 12px rgba(255, 255, 255, 0.14),
     0 8px 26px rgba(0, 0, 0, 0.20) !important;
 }
