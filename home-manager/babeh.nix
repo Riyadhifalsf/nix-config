@@ -85,6 +85,61 @@ let
   background-color: rgba(255, 255, 255, 0.12) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
 }
+
+/* Luminous glass finish: soft white bloom around the panel and controls. */
+.quick-settings {
+  border-color: rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
+    0 0 8px rgba(255, 255, 255, 0.22),
+    0 0 22px rgba(255, 255, 255, 0.16),
+    0 12px 36px rgba(0, 0, 0, 0.30) !important;
+}
+
+.quick-settings .quick-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow,
+.quick-settings .quick-settings-system-item .icon-button,
+.quick-settings .quick-slider .slider-bin {
+  transition-duration: 180ms;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.20),
+    0 0 5px rgba(255, 255, 255, 0.10) !important;
+}
+
+.quick-settings .quick-toggle:hover,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
+.quick-settings .quick-settings-system-item .icon-button:hover {
+  border-color: rgba(255, 255, 255, 0.92) !important;
+  background-color: rgba(255, 255, 255, 0.20) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.36),
+    0 0 8px rgba(255, 255, 255, 0.42),
+    0 0 18px rgba(255, 255, 255, 0.24) !important;
+}
+
+.quick-settings .quick-toggle:checked,
+.quick-settings .quick-toggle:checked:hover,
+.quick-settings .quick-toggle:checked:active,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:active {
+  border-color: rgba(255, 255, 255, 1) !important;
+  background-color: rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.52),
+    0 0 9px rgba(255, 255, 255, 0.58),
+    0 0 22px rgba(255, 255, 255, 0.34),
+    0 0 34px rgba(255, 255, 255, 0.16) !important;
+}
+
+.quick-settings .quick-toggle-menu {
+  border-color: rgba(255, 255, 255, 0.82) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    0 0 9px rgba(255, 255, 255, 0.20),
+    0 0 24px rgba(255, 255, 255, 0.14),
+    0 10px 28px rgba(0, 0, 0, 0.26) !important;
+}
 CSS
       fi
     '';
@@ -291,10 +346,42 @@ in
       monospace-font-name = "Monospace 11";
     };
 
-    # Keep GNOME window controls on the right.
+    # Use ten fixed workspaces so Super+1 through Super+0 always exist.
+    "org/gnome/mutter" = {
+      dynamic-workspaces = false;
+    };
+
+    # Keep GNOME window controls on the right and expose all ten desktops.
     "org/gnome/desktop/wm/preferences" = {
       theme = "WhiteSur-Dark";
       button-layout = ":minimize,maximize,close";
+      num-workspaces = 10;
+      workspace-names = [
+        "Workspace 1"
+        "Workspace 2"
+        "Workspace 3"
+        "Workspace 4"
+        "Workspace 5"
+        "Workspace 6"
+        "Workspace 7"
+        "Workspace 8"
+        "Workspace 9"
+        "Workspace 10"
+      ];
+    };
+
+    # GNOME Shell's dock also binds Super+1..9 to application switching.
+    # Clear those competing bindings so the WM workspace bindings win.
+    "org/gnome/shell/keybindings" = {
+      "switch-to-application-1" = [ ];
+      "switch-to-application-2" = [ ];
+      "switch-to-application-3" = [ ];
+      "switch-to-application-4" = [ ];
+      "switch-to-application-5" = [ ];
+      "switch-to-application-6" = [ ];
+      "switch-to-application-7" = [ ];
+      "switch-to-application-8" = [ ];
+      "switch-to-application-9" = [ ];
     };
 
     # Keyboard shortcuts for window management, app switching, and workspaces.
