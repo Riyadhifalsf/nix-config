@@ -73,46 +73,53 @@
                       border-color: rgba(155, 200, 248, 0.82);
                     }
                     /*
-                     * Frosted-glass-inspired GDM user profile selector.
-                     * GNOME Shell St does not support backdrop-filter, so use
-                     * translucent surfaces, fine borders and layered highlights.
+                     * GDM 47 profile tiles use this exact nested selector.
+                     * Keep the idle tile fully transparent; add a subtle
+                     * frosted-glass treatment only for hover and selection.
                      */
-                    .login-dialog .login-dialog-user-list,
-                    .login-dialog .login-dialog-user-list-item,
-                    .login-dialog .login-dialog-user-list-item:focus,
-                    .login-dialog .login-dialog-user-list-item:selected {
+                    .login-dialog-user-list-view .login-dialog-user-list {
                       background-color: transparent;
-                      border-color: transparent;
-                      box-shadow: none;
                     }
-                    .login-dialog .login-dialog-user-list-item {
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item {
+                      background-color: transparent !important;
+                      background-image: none;
+                      border: 1px solid transparent;
                       border-radius: 18px;
+                      box-shadow: none;
                       padding: 12px 18px;
                       color: #f4f8ff;
                       transition-duration: 180ms;
                     }
-                    .login-dialog .login-dialog-user-list-item:focus,
-                    .login-dialog .login-dialog-user-list-item:selected {
-                      background-color: rgba(220, 235, 255, 0.16);
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+                      background-color: rgba(220, 235, 255, 0.14) !important;
                       border: 1px solid rgba(230, 242, 255, 0.42);
                       border-radius: 18px;
                       box-shadow:
-                        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.30),
                         0 8px 24px rgba(0, 0, 0, 0.18);
                     }
-                    .login-dialog .login-dialog-user-list-item:hover {
-                      background-color: rgba(220, 235, 255, 0.10);
-                      border: 1px solid rgba(230, 242, 255, 0.24);
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover {
+                      background-color: rgba(220, 235, 255, 0.09) !important;
+                      border: 1px solid rgba(230, 242, 255, 0.28);
                       border-radius: 18px;
                     }
-                    .login-dialog .login-dialog-user-list-item .user-icon {
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon {
+                      background-color: rgba(220, 235, 255, 0.08);
                       border: 1px solid rgba(235, 245, 255, 0.48);
                       border-radius: 999px;
                       box-shadow:
                         0 3px 14px rgba(0, 0, 0, 0.24),
                         inset 0 1px 0 rgba(255, 255, 255, 0.24);
                     }
-                    .login-dialog .login-dialog-user-list-item .user-name {
+                    .login-dialog .user-widget .user-icon {
+                      background-color: rgba(220, 235, 255, 0.08);
+                      border: 1px solid rgba(235, 245, 255, 0.48);
+                      box-shadow:
+                        0 3px 14px rgba(0, 0, 0, 0.24),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+                    }
+                    .login-dialog .user-widget .user-widget-label {
                       color: #f4f8ff;
                       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
                     }
