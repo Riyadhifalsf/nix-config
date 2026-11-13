@@ -20,28 +20,10 @@ in
   home.username = "babeh";
   home.homeDirectory = "/home/babeh";
 
-  # Desktop Commander Quick Settings ON/OFF controller.
+  # Single Quick Settings controller for the existing Desktop Commander remote.
   home.file.".local/bin/start-desktop-commander-remote" = {
     source = ../scripts/start-desktop-commander-remote;
     executable = true;
-  };
-
-  # Run Desktop Commander as a user service so Quick Settings can reliably
-  # start and stop the complete npm/node process tree without duplicates.
-  systemd.user.services.desktop-commander = {
-    Unit = {
-      Description = "Desktop Commander Remote MCP";
-      After = [ "network-online.target" ];
-    };
-    Service = {
-      Type = "simple";
-      # npm's npx launcher uses /usr/bin/env node, so expose the custom
-      # /usr/local Node installation to the systemd user service.
-      Environment = "PATH=/usr/local/bin:/run/wrappers/bin:/home/babeh/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/babeh/bin:/run/current-system/sw/bin";
-      ExecStart = "/usr/local/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote";
-      Restart = "on-failure";
-      RestartSec = 3;
-    };
   };
 
   # WhiteSur reproduces the macOS Big Sur / Sonoma look for GTK apps.
