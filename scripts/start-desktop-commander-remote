@@ -2,11 +2,16 @@
 set -euo pipefail
 
 SERVICE="desktop-commander.service"
-notify() { command -v notify-send >/dev/null 2>&1 && notify-send "Desktop Commander" "$1" || true; }
 
+managed() { systemctl --user is-active --quiet "$SERVICE"; }
+external_pids() {
+  pgrep -f '^/usr/local/bin/node .*@wonderwhy-er/desktop-commander/dist/index.js' || true
+}
 state() {
-  if systemctl --user is-active --quiet "$SERVICE"; then
+  if managed; then
     echo managed
+  elif external_pids | grep -q .; then
+    echo external
   else
     echo stopped
   fi
@@ -17,25 +22,37 @@ case "${1:-status}" in
     state
     ;;
   start)
-    if [[ "$(state)" == stopped ]]; then
-      systemctl --user start "$SERVICE"
-      sleep 0.5
-      if [[ "$(state)" == managed ]]; then
-        notify 'Remote berhasil dijalankan di latar belakang.'
-      else
-        notify 'Remote gagal dijalankan. Periksa log systemd user.'
+    current="$(state)"
+    if [[ "$current" == stopped ]]; then
+      if ! systemctl --user start "$SERVICE"; then
+        echo failed
+        exit 1
       fi
-    else
-      notify 'Desktop Commander sudah aktif.'
+      for _ in {1..30}; do
+        current="$(state)"
+        [[ "$current" != stopped ]] && break
+        systemctl --user is-failed --quiet "$SERVICE" && break
+        sleep 0.25
+      done
     fi
-    state
+    current="$(state)"
+    if [[ "$current" == stopped ]]; then
+      echo failed
+      exit 1
+    fi
+    echo "$current"
     ;;
   stop)
-    if [[ "$(state)" == managed ]]; then
+    if managed; then
       systemctl --user stop "$SERVICE"
-      notify 'Remote berhasil dihentikan.'
+      echo stopped
+    elif external_pids | grep -q .; then
+      # Never terminate the Desktop Commander connector that provides remote
+      # access to this machine. External instances must be stopped separately.
+      echo external
+    else
+      echo stopped
     fi
-    state
     ;;
   *)
     echo "Usage: $0 {status|start|stop}" >&2

@@ -13,6 +13,7 @@ class DesktopCommanderIndicator extends QuickSettings.SystemIndicator {
 
         this._button = new QuickSettings.QuickToggle({
             title: 'Desktop Commander',
+            subtitle: 'Memeriksa status…',
             iconName: 'applications-engineering-symbolic',
             toggleMode: true,
         });
@@ -26,7 +27,19 @@ class DesktopCommanderIndicator extends QuickSettings.SystemIndicator {
         this._run('status');
     }
 
+    _setStatus(status) {
+        // QuickToggle exposes subtitle as a public property in GNOME Shell 47.
+        this._button.subtitle = status;
+    }
+
     _run(action) {
+        if (action === 'start')
+            this._setStatus('Loading Desktop Commander…');
+        else if (action === 'stop')
+            this._setStatus('Menghentikan Desktop Commander…');
+        else
+            this._setStatus('Memeriksa status…');
+
         try {
             const process = Gio.Subprocess.new(
                 [LAUNCHER, action],
@@ -40,17 +53,25 @@ class DesktopCommanderIndicator extends QuickSettings.SystemIndicator {
 
                     if (state === 'managed' || state === 'external') {
                         this._button.checked = true;
+                        this._setStatus('Desktop Commander aktif');
                     } else {
                         this._button.checked = false;
+                        this._setStatus(state === 'failed' || !ok
+                            ? 'Gagal memulai Desktop Commander'
+                            : 'Desktop Commander nonaktif');
                     }
 
                     if (!ok && stderr)
                         console.error(`Desktop Commander: ${stderr}`);
                 } catch (error) {
+                    this._button.checked = false;
+                    this._setStatus('Gagal memulai Desktop Commander');
                     logError(error, 'Desktop Commander status');
                 }
             });
         } catch (error) {
+            this._button.checked = false;
+            this._setStatus('Gagal memulai Desktop Commander');
             logError(error, 'Desktop Commander control');
         }
     }

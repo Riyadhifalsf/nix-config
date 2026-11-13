@@ -35,6 +35,9 @@ in
     };
     Service = {
       Type = "simple";
+      # npm's npx launcher uses /usr/bin/env node, so expose the custom
+      # /usr/local Node installation to the systemd user service.
+      Environment = "PATH=/usr/local/bin:/run/wrappers/bin:/home/babeh/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/babeh/bin:/run/current-system/sw/bin";
       ExecStart = "/usr/local/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote";
       Restart = "on-failure";
       RestartSec = 3;

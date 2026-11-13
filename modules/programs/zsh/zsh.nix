@@ -42,6 +42,11 @@
       source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
       source ${./p10k.zsh}
 
+      # Keep Kitty's titlebar clean instead of leaving the default "zsh" title.
+      autoload -Uz add-zsh-hook
+      set_kitty_window_title() { print -Pn '\e]0;Kitty\a' }
+      add-zsh-hook precmd set_kitty_window_title
+
       # Faster interactive command entry.
       setopt AUTO_CD
       setopt AUTO_PUSHD
