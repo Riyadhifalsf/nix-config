@@ -56,6 +56,7 @@ in
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk3.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
+    gtk4.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
   };
 
   # Kitty terminal styling: match WhiteSur Dark while retaining GNOME titlebar controls.
