@@ -25,6 +25,7 @@ in
     whiteSurTheme
     pkgs.whitesur-icon-theme
     pkgs.whitesur-cursors
+    pkgs.bibata-cursors
     pkgs.gnomeExtensions.user-themes
   ];
 }

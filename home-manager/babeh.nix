@@ -69,8 +69,8 @@ in
     };
 
     cursorTheme = {
-      name = "WhiteSur-cursors";
-      package = pkgs.whitesur-cursors;
+      name = "Bibata-Modern-Ice";
+      package = pkgs.bibata-cursors;
       size = 24;
     };
 
@@ -82,9 +82,9 @@ in
     };
 
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
+    gtk3.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
+    gtk4.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
 
     # Add breathing room around text inside GNOME Console's VTE terminal.
     gtk4.extraCss = ''
@@ -109,17 +109,17 @@ in
       color-scheme = "prefer-dark";
       gtk-theme = "WhiteSur-Dark";
       icon-theme = "WhiteSur-dark";
-      cursor-theme = "WhiteSur-cursors";
+      cursor-theme = "Bibata-Modern-Ice";
       cursor-size = 24;
       font-name = "Cantarell 11";
       document-font-name = "Cantarell 11";
       monospace-font-name = "Monospace 11";
     };
 
-    # Use GNOME’s default window-control placement on the right.
+    # Match the macOS-style left-side window controls used by WhiteSur.
     "org/gnome/desktop/wm/preferences" = {
       theme = "WhiteSur-Dark";
-      button-layout = ":minimize,maximize,close";
+      button-layout = "close,minimize,maximize:";
     };
 
     # Keyboard shortcuts for window management, app switching, and workspaces.

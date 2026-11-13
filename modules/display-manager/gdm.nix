@@ -29,7 +29,7 @@ in
           color-scheme = "prefer-dark";
           gtk-theme = "WhiteSur-Dark";
           icon-theme = "WhiteSur-dark";
-          cursor-theme = "WhiteSur-cursors";
+          cursor-theme = "Bibata-Modern-Ice";
           cursor-size = lib.gvariant.mkInt32 24;
         };
 
