@@ -70,9 +70,9 @@ in
     };
 
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk3.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
+    gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk4.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
+    gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
   };
 
   # Kitty terminal styling: match WhiteSur Dark while retaining GNOME titlebar controls.
@@ -100,10 +100,10 @@ in
       monospace-font-name = "Monospace 11";
     };
 
-    # WhiteSur window decorations with macOS traffic-light controls on the left.
+    # Use GNOME’s default window-control placement on the right.
     "org/gnome/desktop/wm/preferences" = {
       theme = "WhiteSur-Dark";
-      button-layout = "close,minimize,maximize:";
+      button-layout = ":minimize,maximize,close";
     };
 
     # Handy Super-key shortcuts, with macOS-inspired conventions.
