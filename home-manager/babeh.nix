@@ -149,10 +149,10 @@ let
     0 10px 28px rgba(0, 0, 0, 0.26) !important;
 }
 
-/* Full-width glass top bar: its curved lower shoulders flow into fullscreen windows. */
+/* Slightly floating glass panel with outward-rounded lower ends. */
 #panel {
-  margin: 0 !important;
-  border-radius: 0 0 34px 34px !important;
+  margin: 0 8px !important;
+  border-radius: 0 0 20px 20px !important;
   background-color: rgba(18, 25, 38, 0.44) !important;
   background-image: none !important;
   -st-background-effect: blur;
