@@ -65,6 +65,7 @@
                     .login-dialog-prompt-container {
                       background-color: rgba(225, 238, 255, 0.10);
                       background-image: none;
+                      -st-background-effect: blur;
                       border: 1px solid rgba(255, 255, 255, 0.72);
                       border-radius: 16px;
                       box-shadow:
@@ -98,11 +99,15 @@
                     .login-dialog .cancel-button,
                     .login-dialog .login-dialog-button,
                     .login-dialog .login-dialog-prompt-button,
-                    .login-dialog .login-dialog-not-listed-button {
+                    .login-dialog .login-dialog-not-listed-button,
+                    .login-dialog .modal-dialog-button-box .button,
+                    .login-dialog .login-dialog-user-list-item .button {
                       color: #ffffff;
                       background-color: rgba(225, 238, 255, 0.10) !important;
                       background-image: none !important;
+                      -st-background-effect: blur;
                       border: 1px solid rgba(255, 255, 255, 0.72) !important;
+                      outline: none !important;
                       border-radius: 12px;
                       box-shadow:
                         inset 0 1px 0 rgba(255, 255, 255, 0.28),
@@ -115,7 +120,8 @@
                     .login-dialog .cancel-button:hover,
                     .login-dialog .login-dialog-button:hover,
                     .login-dialog .login-dialog-prompt-button:hover,
-                    .login-dialog .login-dialog-not-listed-button:hover {
+                    .login-dialog .login-dialog-not-listed-button:hover,
+                    .login-dialog .modal-dialog-button-box .button:hover {
                       background-color: rgba(255, 255, 255, 0.20) !important;
                       border-color: rgba(255, 255, 255, 0.96) !important;
                       box-shadow:
@@ -127,7 +133,8 @@
                     .login-dialog .cancel-button:focus,
                     .login-dialog .login-dialog-button:focus,
                     .login-dialog .login-dialog-prompt-button:focus,
-                    .login-dialog .login-dialog-not-listed-button:focus {
+                    .login-dialog .login-dialog-not-listed-button:focus,
+                    .login-dialog .modal-dialog-button-box .button:focus {
                       border-color: #ffffff !important;
                       box-shadow:
                         inset 0 1px 0 rgba(255, 255, 255, 0.38),
@@ -166,32 +173,44 @@
                     }
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
-                      background-color: rgba(220, 235, 255, 0.14) !important;
-                      border: 1px solid rgba(255, 255, 255, 0.92);
+                      background-color: rgba(255, 255, 255, 0.12) !important;
+                      background-image: none;
+                      -st-background-effect: blur;
+                      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+                      outline: none !important;
                       border-radius: 18px;
                       box-shadow:
                         inset 0 1px 0 rgba(255, 255, 255, 0.30),
                         0 8px 24px rgba(0, 0, 0, 0.18);
                     }
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover {
-                      background-color: rgba(220, 235, 255, 0.09) !important;
-                      border: 1px solid rgba(255, 255, 255, 0.62);
+                      background-color: rgba(255, 255, 255, 0.08) !important;
+                      background-image: none;
+                      -st-background-effect: blur;
+                      border: 1px solid rgba(255, 255, 255, 0.62) !important;
+                      outline: none !important;
                       border-radius: 18px;
                     }
-                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon {
-                      background-color: rgba(220, 235, 255, 0.08);
-                      border: 1px solid rgba(235, 245, 255, 0.48);
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item .user-icon,
+                    .login-dialog .user-widget .user-icon {
+                      background-color: rgba(255, 255, 255, 0.08) !important;
+                      background-image: none;
+                      -st-background-effect: blur;
+                      border: 1px solid rgba(255, 255, 255, 0.78) !important;
+                      outline: none !important;
                       border-radius: 999px;
                       box-shadow:
                         0 3px 14px rgba(0, 0, 0, 0.24),
                         inset 0 1px 0 rgba(255, 255, 255, 0.24);
                     }
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus .user-icon,
+                    .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected .user-icon,
                     .login-dialog .user-widget .user-icon {
-                      background-color: rgba(220, 235, 255, 0.08);
-                      border: 1px solid rgba(235, 245, 255, 0.48);
+                      border-color: rgba(255, 255, 255, 0.92) !important;
                       box-shadow:
+                        0 0 0 1px rgba(255, 255, 255, 0.16),
                         0 3px 14px rgba(0, 0, 0, 0.24),
-                        inset 0 1px 0 rgba(255, 255, 255, 0.24);
+                        inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
                     }
                     .login-dialog .user-widget .user-widget-label {
                       color: #f4f8ff;
