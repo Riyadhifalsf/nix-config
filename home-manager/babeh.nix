@@ -26,6 +26,22 @@ in
     executable = true;
   };
 
+  # Start a managed instance only when no external Desktop Commander connector
+  # is already running; the launcher checks this before starting the service.
+  systemd.user.services.desktop-commander = {
+    Unit = {
+      Description = "Desktop Commander Remote MCP";
+      After = [ "network-online.target" ];
+    };
+    Service = {
+      Type = "simple";
+      Environment = "PATH=/usr/local/bin:/run/wrappers/bin:/home/babeh/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/babeh/bin:/run/current-system/sw/bin";
+      ExecStart = "/usr/local/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
   # WhiteSur reproduces the macOS Big Sur / Sonoma look for GTK apps.
   gtk = {
     enable = true;
