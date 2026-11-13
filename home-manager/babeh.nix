@@ -73,6 +73,13 @@ in
     gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
+
+    # Add breathing room around text inside GNOME Console's VTE terminal.
+    gtk4.extraCss = ''
+      terminal {
+        padding: 12px 16px;
+      }
+    '';
   };
 
   dconf.settings = {
