@@ -63,7 +63,7 @@
                     /* Frosted-glass password form shown after selecting a profile. */
                     .login-dialog-prompt,
                     .login-dialog-prompt-container {
-                      background-color: rgba(225, 238, 255, 0.10);
+                      background-color: rgba(255, 255, 255, 0.10);
                       background-image: none;
                       -st-background-effect: blur;
                       border: 1px solid rgba(255, 255, 255, 0.72);
@@ -83,7 +83,7 @@
                         inset 0 1px 0 rgba(255, 255, 255, 0.22),
                         0 3px 12px rgba(0, 0, 0, 0.14);
                       caret-color: #ffffff;
-                      selection-background-color: rgba(180, 215, 255, 0.42);
+                      selection-background-color: rgba(255, 255, 255, 0.30);
                     }
                     .login-dialog-prompt-entry:focus {
                       background-color: rgba(8, 18, 34, 0.42) !important;
@@ -103,7 +103,7 @@
                     .login-dialog .modal-dialog-button-box .button,
                     .login-dialog .login-dialog-user-list-item .button {
                       color: #ffffff;
-                      background-color: rgba(225, 238, 255, 0.10) !important;
+                      background-color: rgba(255, 255, 255, 0.10) !important;
                       background-image: none !important;
                       -st-background-effect: blur;
                       border: 1px solid rgba(255, 255, 255, 0.72) !important;
@@ -143,14 +143,14 @@
                     }
                     /* Not Listed also gets a little extra glass depth. */
                     .login-dialog-not-listed-button {
-                      background-color: rgba(225, 238, 255, 0.08) !important;
+                      background-color: rgba(255, 255, 255, 0.08) !important;
                     }
                     .login-dialog-not-listed-button {
-                      background-color: rgba(225, 238, 255, 0.08);
+                      background-color: rgba(255, 255, 255, 0.08);
                       color: #ffffff;
                     }
                     .login-dialog-not-listed-button:hover {
-                      background-color: rgba(225, 238, 255, 0.16);
+                      background-color: rgba(255, 255, 255, 0.16);
                       border-color: rgba(255, 255, 255, 0.82);
                     }
                     /*
@@ -168,7 +168,7 @@
                       border-radius: 18px;
                       box-shadow: none;
                       padding: 12px 18px;
-                      color: #f4f8ff;
+                      color: #ffffff;
                       transition-duration: 180ms;
                     }
                     .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
@@ -213,7 +213,7 @@
                         inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
                     }
                     .login-dialog .user-widget .user-widget-label {
-                      color: #f4f8ff;
+                      color: #ffffff;
                       text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
                     }
                     /* Keep the lock-screen background crisp and unchanged. */
@@ -222,6 +222,81 @@
                       background-size: cover;
                       background-repeat: no-repeat;
                       background-position: center;
+                    }
+
+                    /*
+                     * GNOME Shell's Adwaita CSS uses -st-accent-color for
+                     * nearly every focused/selected outline. Scope it to GDM
+                     * so every such accent becomes neutral white here.
+                     */
+                    .login-dialog {
+                      -st-accent-color: #ffffff !important;
+                      -st-accent-fg-color: #101b32 !important;
+                    }
+                    .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+                    .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected {
+                      background-color: rgba(255, 255, 255, 0.12) !important;
+                      border-color: rgba(255, 255, 255, 0.96) !important;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+                        0 0 0 1px rgba(255, 255, 255, 0.20),
+                        0 8px 24px rgba(0, 0, 0, 0.18) !important;
+                      outline: none !important;
+                    }
+                    .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:logged-in .user-icon {
+                      border-color: rgba(255, 255, 255, 0.98) !important;
+                      box-shadow:
+                        0 0 0 1px rgba(255, 255, 255, 0.30),
+                        0 3px 14px rgba(0, 0, 0, 0.24),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.30) !important;
+                    }
+                    .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:logged-in .user-icon StIcon {
+                      background-color: rgba(255, 255, 255, 0.12) !important;
+                      color: #ffffff !important;
+                    }
+                    .login-dialog .login-dialog-prompt-entry:focus,
+                    .login-dialog .login-dialog-button.cancel-button:focus,
+                    .login-dialog .login-dialog-button.switch-user-button:focus,
+                    .login-dialog .login-dialog-button.login-dialog-session-list-button:focus,
+                    .login-dialog .button:focus {
+                      border-color: rgba(255, 255, 255, 0.98) !important;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+                        0 0 0 2px rgba(255, 255, 255, 0.24),
+                        0 6px 18px rgba(0, 0, 0, 0.20) !important;
+                      outline: none !important;
+                    }
+                    .login-dialog .login-dialog-prompt-entry:focus {
+                      background-color: rgba(8, 18, 34, 0.42) !important;
+                    }
+                    .login-dialog .login-dialog-button.cancel-button,
+                    .login-dialog .login-dialog-button.switch-user-button,
+                    .login-dialog .login-dialog-button.login-dialog-session-list-button,
+                    .login-dialog .login-dialog-not-listed-button,
+                    .login-dialog .modal-dialog-button-box .modal-dialog-button,
+                    .login-dialog .button {
+                      color: #ffffff !important;
+                      background-color: rgba(255, 255, 255, 0.10) !important;
+                      background-image: none !important;
+                      border: 1px solid rgba(255, 255, 255, 0.76) !important;
+                      border-radius: 12px !important;
+                      box-shadow:
+                        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                        0 4px 14px rgba(0, 0, 0, 0.18) !important;
+                      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.28);
+                    }
+                    .login-dialog .login-dialog-button.cancel-button:hover,
+                    .login-dialog .login-dialog-button.switch-user-button:hover,
+                    .login-dialog .login-dialog-button.login-dialog-session-list-button:hover,
+                    .login-dialog .login-dialog-not-listed-button:hover,
+                    .login-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+                    .login-dialog .button:hover {
+                      background-color: rgba(255, 255, 255, 0.20) !important;
+                      border-color: rgba(255, 255, 255, 0.98) !important;
+                    }
+                    .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
+                    .login-dialog .login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover {
+                      outline: none !important;
                     }
                     CSS
                       done

@@ -89,48 +89,103 @@ in
     # Compact macOS traffic lights: small solid circles without glyphs.
     # Keep the native right-side order and all other WhiteSur decorations.
     gtk3.extraCss = ''
-      headerbar .titlebutton {
-        min-width: 6px;
-        min-height: 6px;
-        max-width: 6px;
-        max-height: 6px;
-        padding: 0;
-        margin: 0 2px;
-        border-width: 0;
-        border-radius: 999px;
-        box-shadow: none;
+      /* GTK3: tiny macOS traffic-light dots; remove WhiteSur icon artwork. */
+      headerbar .titlebutton,
+      headerbar .titlebutton.close,
+      headerbar .titlebutton.minimize,
+      headerbar .titlebutton.maximize,
+      headerbar .titlebutton.close:hover,
+      headerbar .titlebutton.minimize:hover,
+      headerbar .titlebutton.maximize:hover,
+      headerbar .titlebutton.close:active,
+      headerbar .titlebutton.minimize:active,
+      headerbar .titlebutton.maximize:active,
+      headerbar .titlebutton.close:focus,
+      headerbar .titlebutton.minimize:focus,
+      headerbar .titlebutton.maximize:focus {
+        min-width: 6px !important;
+        min-height: 6px !important;
+        max-width: 6px !important;
+        max-height: 6px !important;
+        padding: 0 !important;
+        margin: 0 2px !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background-image: none !important;
+        box-shadow: none !important;
       }
-      headerbar .titlebutton image { opacity: 0; }
-      headerbar .titlebutton.close { background-color: #ff5f57; border: 1px solid #e0443e; }
-      headerbar .titlebutton.minimize { background-color: #febc2e; border: 1px solid #d89e24; }
-      headerbar .titlebutton.maximize { background-color: #28c840; border: 1px solid #1aab29; }
-      headerbar .titlebutton.close:hover { background-color: #ff7770; }
-      headerbar .titlebutton.minimize:hover { background-color: #ffd05a; }
-      headerbar .titlebutton.maximize:hover { background-color: #4cdb60; }
+      headerbar .titlebutton image {
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 0 !important;
+        max-height: 0 !important;
+        -gtk-icon-size: 0px;
+        opacity: 0 !important;
+      }
+      headerbar .titlebutton.close,
+      headerbar .titlebutton.close:hover { background-color: #ff5f57 !important; }
+      headerbar .titlebutton.minimize,
+      headerbar .titlebutton.minimize:hover { background-color: #febc2e !important; }
+      headerbar .titlebutton.maximize,
+      headerbar .titlebutton.maximize:hover { background-color: #28c840 !important; }
     '';
 
-    # GTK4 window controls use the windowcontrols widget and child buttons.
-    # Keep each control compact and hide the symbolic X / dash / maximize glyph.
+    # GTK4 / WhiteSur sets 16px button artwork and 16px minimums. Override the
+    # exact button states, including their background images, not just the child image.
     gtk4.extraCss = ''
-      terminal { padding: 12px 16px; }
-      headerbar windowcontrols button {
-        min-width: 6px;
-        min-height: 6px;
-        max-width: 6px;
-        max-height: 6px;
-        padding: 0;
-        margin: 0 2px;
-        border-width: 0;
-        border-radius: 999px;
-        box-shadow: none;
+      /* VTE GTK CSS node names across VTE/GTK versions. */
+      terminal,
+      vte-terminal,
+      VteTerminal {
+        padding: 18px 24px !important;
       }
-      headerbar windowcontrols button image { opacity: 0; }
-      headerbar windowcontrols button.close { background-color: #ff5f57; border: 1px solid #e0443e; }
-      headerbar windowcontrols button.minimize { background-color: #febc2e; border: 1px solid #d89e24; }
-      headerbar windowcontrols button.maximize { background-color: #28c840; border: 1px solid #1aab29; }
-      headerbar windowcontrols button.close:hover { background-color: #ff7770; }
-      headerbar windowcontrols button.minimize:hover { background-color: #ffd05a; }
-      headerbar windowcontrols button.maximize:hover { background-color: #4cdb60; }
+      headerbar.titlebar windowcontrols {
+        border-spacing: 2px !important;
+        padding: 0 2px !important;
+      }
+      headerbar.titlebar windowcontrols button.close,
+      headerbar.titlebar windowcontrols button.close:hover,
+      headerbar.titlebar windowcontrols button.close:focus,
+      headerbar.titlebar windowcontrols button.close:active,
+      headerbar.titlebar windowcontrols button.close:backdrop,
+      headerbar.titlebar windowcontrols button.maximize,
+      headerbar.titlebar windowcontrols button.maximize:hover,
+      headerbar.titlebar windowcontrols button.maximize:focus,
+      headerbar.titlebar windowcontrols button.maximize:active,
+      headerbar.titlebar windowcontrols button.maximize:backdrop,
+      headerbar.titlebar windowcontrols button.minimize,
+      headerbar.titlebar windowcontrols button.minimize:hover,
+      headerbar.titlebar windowcontrols button.minimize:focus,
+      headerbar.titlebar windowcontrols button.minimize:active,
+      headerbar.titlebar windowcontrols button.minimize:backdrop {
+        min-width: 6px !important;
+        min-height: 6px !important;
+        max-width: 6px !important;
+        max-height: 6px !important;
+        padding: 0 !important;
+        margin: 0 2px !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background-image: none !important;
+        background-size: 6px 6px !important;
+        box-shadow: none !important;
+      }
+      headerbar.titlebar windowcontrols button > image {
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: 0 !important;
+        max-height: 0 !important;
+        -gtk-icon-size: 0px;
+        padding: 0 !important;
+        margin: 0 !important;
+        opacity: 0 !important;
+      }
+      headerbar.titlebar windowcontrols button.close,
+      headerbar.titlebar windowcontrols button.close:hover { background-color: #ff5f57 !important; }
+      headerbar.titlebar windowcontrols button.minimize,
+      headerbar.titlebar windowcontrols button.minimize:hover { background-color: #febc2e !important; }
+      headerbar.titlebar windowcontrols button.maximize,
+      headerbar.titlebar windowcontrols button.maximize:hover { background-color: #28c840 !important; }
     '';
   };
 
