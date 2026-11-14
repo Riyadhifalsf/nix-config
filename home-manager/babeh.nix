@@ -234,6 +234,52 @@ let
     inset 0 1px 3px rgba(255, 255, 255, 0.20),
     0 0 7px rgba(210, 230, 255, 0.10) !important;
 }
+/* Stronger frosted-glass treatment for every Quick Settings control. */
+.quick-settings .quick-toggle,
+.quick-settings .quick-menu-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow,
+.quick-settings .quick-settings-system-item .icon-button,
+.quick-settings .quick-settings-system-item .button,
+.quick-settings .quick-slider .slider-bin,
+.quick-settings .quick-slider .slider-bin .slider {
+  background-color: rgba(210, 228, 255, 0.14) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border: 1px solid rgba(255, 255, 255, 0.34) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 1px rgba(10, 18, 32, 0.10),
+    0 0 9px rgba(220, 238, 255, 0.09) !important;
+  transition-duration: 180ms;
+}
+
+.quick-settings .quick-toggle:hover,
+.quick-settings .quick-menu-toggle:hover .quick-toggle-arrow,
+.quick-settings .quick-settings-system-item .icon-button:hover,
+.quick-settings .quick-settings-system-item .button:hover {
+  background-color: rgba(225, 240, 255, 0.23) !important;
+  border-color: rgba(255, 255, 255, 0.58) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.28),
+    0 0 12px rgba(220, 238, 255, 0.15) !important;
+}
+
+.quick-settings .quick-toggle:checked,
+.quick-settings .quick-toggle:checked:hover,
+.quick-settings .quick-toggle:checked:active {
+  background-color: rgba(235, 245, 255, 0.27) !important;
+  border-color: rgba(255, 255, 255, 0.66) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.32),
+    0 0 12px rgba(220, 238, 255, 0.17) !important;
+}
+
+.quick-settings .quick-toggle-menu,
+.quick-settings .quick-toggle-menu .popup-menu-item {
+  -st-background-effect: blur;
+}
+
 CSS
       fi
     '';
