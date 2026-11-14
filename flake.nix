@@ -1,5 +1,5 @@
 {
-  description = "NixOS GNOME workstation with integrated Home Manager";
+  description = "NixOS workstation with switchable GNOME, KDE Plasma and Hyprland profiles";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-24.11";

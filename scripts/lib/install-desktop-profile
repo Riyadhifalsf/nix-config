@@ -38,6 +38,11 @@ command -v nix >/dev/null
 command -v nixos-rebuild >/dev/null
 command -v python3 >/dev/null
 [[ -f flake.nix && -f "$HOST_FILE" && -f "$HM_FILE" ]] || { echo "NixOS flake files are missing." >&2; exit 1; }
+if [[ "$PROFILE" == hyprland && "$SKIP_DOTFILES" != true && -e "$HOME/.mydotfiles/com.ml4w.dotfiles" ]]; then
+  echo "An ML4W installation already exists at ~/.mydotfiles/com.ml4w.dotfiles." >&2
+  echo "Use --skip-dotfiles to switch the NixOS profile without replacing it." >&2
+  exit 1
+fi
 
 if [[ -n "$(git status --porcelain -- "$HOST_FILE" "$HM_FILE" flake.nix modules/desktop home-manager/desktop)" ]]; then
   echo "Uncommitted changes in desktop/flake files. Commit or stash them first." >&2
