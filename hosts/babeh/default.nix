@@ -23,7 +23,7 @@
     ../../modules/services/samba-config.nix
 
     # GNOME desktop and GDM login manager
-    ../../modules/desktop/gnome/gnome.nix
+    ../../modules/desktop/gnome
     ../../modules/display-manager/gdm.nix
 
     # Programs
