@@ -249,12 +249,12 @@ in
     };
 
     gtk3.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk3.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
+    gtk3.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
-    gtk4.extraConfig.gtk-decoration-layout = ":minimize,maximize,close";
+    gtk4.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
 
     # Compact macOS traffic lights: small solid circles without glyphs.
-    # Keep the native right-side order and all other WhiteSur decorations.
+    # Place macOS traffic lights on the left in close/minimize/maximize order.
     gtk3.extraCss = ''
       /* GTK3: tiny macOS traffic-light dots; remove WhiteSur icon artwork. */
       headerbar .titlebutton,
@@ -397,7 +397,7 @@ in
 
     "org/gnome/desktop/wm/preferences" = {
       theme = "WhiteSur-Dark";
-      button-layout = ":minimize,maximize,close";
+      button-layout = "close,minimize,maximize:";
       num-workspaces = 3;
       workspace-names = [
         "Workspace 1"
