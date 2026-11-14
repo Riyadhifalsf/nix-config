@@ -294,6 +294,26 @@ CSS
 NIXLOGO
       fi
 
+      # Libadwaita (including GNOME Console / kgx) does not reliably use the
+      # GTK theme's gtk.gresource. WhiteSur's upstream libadwaita install mode
+      # compiles a standalone GTK4 stylesheet and installs its relative assets
+      # into ~/.config/gtk-4.0. Package that same layout immutably in Nix.
+      libadwaita_dir="$out/share/themes/WhiteSur-Dark/libadwaita"
+      libadwaita_src="$TMPDIR/whitesur-libadwaita-src"
+      mkdir -p "$libadwaita_dir" "$libadwaita_src"
+      cp -r "${old.src}/src/." "$libadwaita_src/"
+      chmod -R u+w "$libadwaita_src"
+      # WhiteSur's Sass variables import these generated option files. Match
+      # upstream defaults: laptop layout and translucent theme base enabled.
+      cp "$libadwaita_src/sass/_gtk-base.scss" "$libadwaita_src/sass/_gtk-base-temp.scss"
+      cp "$libadwaita_src/sass/_theme-options.scss" "$libadwaita_src/sass/_theme-options-temp.scss"
+      ${pkgs.sassc}/bin/sassc -t expanded "$libadwaita_src/main/gtk-4.0/gtk-Dark.scss" "$libadwaita_dir/gtk.css"
+      cp -r "$libadwaita_src/assets/gtk/common-assets/assets" "$libadwaita_dir/"
+      cp -r "$libadwaita_src/assets/gtk/common-assets/sidebar-assets/"*.png "$libadwaita_dir/assets/"
+      cp -r "$libadwaita_src/assets/gtk/scalable" "$libadwaita_dir/assets/"
+      mkdir -p "$libadwaita_dir/windows-assets"
+      cp -r "$libadwaita_src/assets/gtk/windows-assets/titlebutton/." "$libadwaita_dir/windows-assets/"
+
     '';
   });
 in
@@ -375,6 +395,9 @@ in
 
     # Terminal content inset is independent of window decoration styling.
     gtk4.extraCss = ''
+      /* Explicit standalone WhiteSur libadwaita stylesheet and relative assets. */
+      @import url("file://${whiteSurTheme}/share/themes/WhiteSur-Dark/libadwaita/gtk.css");
+
       vte-terminal,
       vte-terminal.terminal {
         padding: 20px 28px !important;
