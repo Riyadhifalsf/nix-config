@@ -28,7 +28,6 @@ let
 
 .quick-settings .quick-toggle,
 .quick-settings .quick-menu-toggle .quick-toggle,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow,
 .quick-settings .quick-settings-system-item .icon-button,
 .quick-settings .quick-settings-system-item .button,
 .quick-settings .quick-slider .slider-bin {
@@ -40,7 +39,6 @@ let
 }
 
 .quick-settings .quick-toggle:hover,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
 .quick-settings .quick-settings-system-item .icon-button:hover {
   background-color: rgba(255, 255, 255, 0.16) !important;
   border-color: rgba(255, 255, 255, 0.55) !important;
@@ -48,10 +46,7 @@ let
 
 .quick-settings .quick-toggle:checked,
 .quick-settings .quick-toggle:checked:hover,
-.quick-settings .quick-toggle:checked:active,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:active {
+.quick-settings .quick-toggle:checked:active {
   color: #ffffff !important;
   background-color: rgba(255, 255, 255, 0.23) !important;
   background-image: none !important;
@@ -97,7 +92,6 @@ let
 
 .quick-settings .quick-toggle,
 .quick-settings .quick-menu-toggle .quick-toggle,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow,
 .quick-settings .quick-settings-system-item .icon-button,
 .quick-settings .quick-settings-system-item .button,
 .quick-settings .quick-slider .slider-bin {
@@ -117,7 +111,6 @@ let
 }
 
 .quick-settings .quick-toggle,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow,
 .quick-settings .quick-settings-system-item .icon-button,
 .quick-settings .quick-slider .slider-bin {
   transition-duration: 180ms;
@@ -127,7 +120,6 @@ let
 }
 
 .quick-settings .quick-toggle:hover,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
 .quick-settings .quick-settings-system-item .icon-button:hover {
   border-color: rgba(255, 255, 255, 0.48) !important;
   background-color: rgba(255, 255, 255, 0.10) !important;
@@ -138,10 +130,7 @@ let
 
 .quick-settings .quick-toggle:checked,
 .quick-settings .quick-toggle:checked:hover,
-.quick-settings .quick-toggle:checked:active,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:hover,
-.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked:active {
+.quick-settings .quick-toggle:checked:active {
   border-color: rgba(255, 255, 255, 0.58) !important;
   background-color: rgba(255, 255, 255, 0.16) !important;
   box-shadow:
