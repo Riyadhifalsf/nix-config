@@ -264,6 +264,12 @@ in
       headerbar .titlebutton.close:hover,
       headerbar .titlebutton.minimize:hover,
       headerbar .titlebutton.maximize:hover,
+      headerbar .titlebutton.close:backdrop,
+      headerbar .titlebutton.minimize:backdrop,
+      headerbar .titlebutton.maximize:backdrop,
+      headerbar .titlebutton.close:backdrop:hover,
+      headerbar .titlebutton.minimize:backdrop:hover,
+      headerbar .titlebutton.maximize:backdrop:hover,
       headerbar .titlebutton.close:active,
       headerbar .titlebutton.minimize:active,
       headerbar .titlebutton.maximize:active,
@@ -290,11 +296,26 @@ in
         opacity: 0 !important;
       }
       headerbar .titlebutton.close,
-      headerbar .titlebutton.close:hover { background-color: #ff5f57 !important; }
+      headerbar .titlebutton.close:hover,
+      headerbar .titlebutton.close:backdrop,
+      headerbar .titlebutton.close:backdrop:hover {
+        background-color: #ff5f57 !important;
+        background-image: radial-gradient(circle, #ff5f57 0%, #ff5f57 100%) !important;
+      }
       headerbar .titlebutton.minimize,
-      headerbar .titlebutton.minimize:hover { background-color: #febc2e !important; }
+      headerbar .titlebutton.minimize:hover,
+      headerbar .titlebutton.minimize:backdrop,
+      headerbar .titlebutton.minimize:backdrop:hover {
+        background-color: #febc2e !important;
+        background-image: radial-gradient(circle, #febc2e 0%, #febc2e 100%) !important;
+      }
       headerbar .titlebutton.maximize,
-      headerbar .titlebutton.maximize:hover { background-color: #28c840 !important; }
+      headerbar .titlebutton.maximize:hover,
+      headerbar .titlebutton.maximize:backdrop,
+      headerbar .titlebutton.maximize:backdrop:hover {
+        background-color: #28c840 !important;
+        background-image: radial-gradient(circle, #28c840 0%, #28c840 100%) !important;
+      }
     '';
 
     # GTK4 / WhiteSur sets 16px button artwork and 16px minimums. Override the
@@ -312,14 +333,20 @@ in
       windowcontrols > button.close:hover,
       windowcontrols > button.close:active,
       windowcontrols > button.close:focus,
+      windowcontrols > button.close:backdrop,
+      windowcontrols > button.close:backdrop:hover,
       windowcontrols > button.minimize,
       windowcontrols > button.minimize:hover,
       windowcontrols > button.minimize:active,
       windowcontrols > button.minimize:focus,
+      windowcontrols > button.minimize:backdrop,
+      windowcontrols > button.minimize:backdrop:hover,
       windowcontrols > button.maximize,
       windowcontrols > button.maximize:hover,
       windowcontrols > button.maximize:active,
       windowcontrols > button.maximize:focus,
+      windowcontrols > button.maximize:backdrop,
+      windowcontrols > button.maximize:backdrop:hover,
       headerbar windowcontrols > button.close,
       headerbar windowcontrols > button.minimize,
       headerbar windowcontrols > button.maximize {
@@ -336,20 +363,32 @@ in
         box-shadow: none !important;
       }
 
-      windowcontrols > button.close,
-      windowcontrols > button.close:hover,
-      headerbar windowcontrols > button.close {
+      windowcontrols button.close,
+      windowcontrols button.close:hover,
+      windowcontrols button.close:backdrop,
+      windowcontrols button.close:backdrop:hover,
+      headerbar windowhandle box windowcontrols button.close,
+      headerbar windowhandle box windowcontrols button.close:backdrop {
         background-color: #ff5f57 !important;
+        background-image: radial-gradient(circle, #ff5f57 0%, #ff5f57 100%) !important;
       }
-      windowcontrols > button.minimize,
-      windowcontrols > button.minimize:hover,
-      headerbar windowcontrols > button.minimize {
+      windowcontrols button.minimize,
+      windowcontrols button.minimize:hover,
+      windowcontrols button.minimize:backdrop,
+      windowcontrols button.minimize:backdrop:hover,
+      headerbar windowhandle box windowcontrols button.minimize,
+      headerbar windowhandle box windowcontrols button.minimize:backdrop {
         background-color: #febc2e !important;
+        background-image: radial-gradient(circle, #febc2e 0%, #febc2e 100%) !important;
       }
-      windowcontrols > button.maximize,
-      windowcontrols > button.maximize:hover,
-      headerbar windowcontrols > button.maximize {
+      windowcontrols button.maximize,
+      windowcontrols button.maximize:hover,
+      windowcontrols button.maximize:backdrop,
+      windowcontrols button.maximize:backdrop:hover,
+      headerbar windowhandle box windowcontrols button.maximize,
+      headerbar windowhandle box windowcontrols button.maximize:backdrop {
         background-color: #28c840 !important;
+        background-image: radial-gradient(circle, #28c840 0%, #28c840 100%) !important;
       }
 
       windowcontrols > button > image,
