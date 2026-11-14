@@ -36,7 +36,7 @@ install_one() {
         [[ "$apply_gtk4" == true ]] && args+=(--libadwaita)
         ;;
     esac
-    (cd "$dir"; ./install.sh "${args[@]}")
+    (cd "$dir"; ./install.sh "${args[@]}" >(cd "$dir"; ./install.sh "${args[@]}")2)
   fi
   case "$key" in
     whitesur) printf 'WhiteSur-Dark\n' ;;
