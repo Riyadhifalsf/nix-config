@@ -398,17 +398,14 @@ in
       /* Explicit standalone WhiteSur libadwaita stylesheet and relative assets. */
       @import url("file://${whiteSurTheme}/share/themes/WhiteSur-Dark/libadwaita/gtk.css");
 
-      /* GNOME Console only: translucent terminal surface; preserve text and inset. */
-      window:has(vte-terminal),
-      window:has(vte-terminal) .background {
-        background-color: rgba(18, 25, 38, 0.28) !important;
-        background-image: none !important;
-      }
-
+      /* GNOME Console terminal glass: GTK-supported declarations only. */
       vte-terminal,
       vte-terminal.terminal {
-        padding: 20px 28px !important;
-        background-color: rgba(18, 25, 38, 0.28) !important;
+        padding-top: 20px;
+        padding-bottom: 20px;
+        padding-left: 28px;
+        padding-right: 28px;
+        background-color: rgba(18, 25, 38, 0.14);
         background-clip: padding-box;
       }
     '';
@@ -580,8 +577,9 @@ in
       blur = true;
       static-blur = false;
       enable-all = false;
-      whitelist = [ "kgx" ];
-      opacity = 255;
+      whitelist = [ "kgx" "org.gnome.Console" "*Console*" ];
+      sigma = 45;
+      opacity = 220;
       dynamic-opacity = false;
       blur-menus = true;
     };
