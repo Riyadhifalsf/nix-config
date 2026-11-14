@@ -28,6 +28,16 @@ let
     '';
   };
 
+  menusPanel = pkgs.stdenvNoCC.mkDerivation {
+    pname = "menus-panel";
+    version = "1";
+    src = ./extensions;
+    installPhase = ''
+      mkdir -p "$out/share/gnome-shell/extensions/menus-panel@babeh"
+      cp -r "$src/menus-panel@babeh"/. "$out/share/gnome-shell/extensions/menus-panel@babeh/"
+    '';
+  };
+
   blueWallpaper = "file:///etc/gdm-background.jpg";
 
   # Extend WhiteSur's actual GNOME Shell stylesheet (not GTK CSS) so the
@@ -580,5 +590,5 @@ in
     };
   };
 
-  home.packages = [ blurMyShell ];
+  home.packages = [ blurMyShell menusPanel ];
 }
