@@ -19,7 +19,7 @@
   environment.systemPackages = with pkgs.unstable; [
     quickshell kitty waybar rofi walker matugen awww
     cliphist hypridle hyprlock hyprsunset grim slurp wl-clipboard
-    brightnessctl playerctl nwg-look qt6ct bibata-cursors
+    brightnessctl playerctl nwg-look qt6Packages.qt6ct bibata-cursors
     papirus-icon-theme font-awesome oh-my-posh imagemagick jq socat
     networkmanagerapplet pavucontrol nautilus
   ];
