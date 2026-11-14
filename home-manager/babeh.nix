@@ -311,10 +311,10 @@ in
       headerbar .titlebutton.close:focus,
       headerbar .titlebutton.minimize:focus,
       headerbar .titlebutton.maximize:focus {
-        min-width: 8px !important;
-        min-height: 8px !important;
-        max-width: 8px !important;
-        max-height: 8px !important;
+        min-width: 6px !important;
+        min-height: 6px !important;
+        max-width: 6px !important;
+        max-height: 6px !important;
         padding: 0 !important;
         margin: 0 2px !important;
         border: 0 !important;
@@ -384,17 +384,20 @@ in
       windowcontrols > button.maximize:backdrop:hover,
       headerbar windowcontrols > button.close,
       headerbar windowcontrols > button.minimize,
-      headerbar windowcontrols > button.maximize {
-        min-width: 8px !important;
-        min-height: 8px !important;
-        max-width: 8px !important;
-        max-height: 8px !important;
+      headerbar windowcontrols > button.maximize,
+      windowcontrols button.close,
+      windowcontrols button.minimize,
+      windowcontrols button.maximize {
+        min-width: 6px !important;
+        min-height: 6px !important;
+        max-width: 6px !important;
+        max-height: 6px !important;
         padding: 0 !important;
         margin: 0 3px !important;
         border: 0 !important;
         border-radius: 999px !important;
         background-image: none !important;
-        background-size: 8px 8px !important;
+        background-size: 6px 6px !important;
         box-shadow: none !important;
       }
 
