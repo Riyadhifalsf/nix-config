@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+THEME="${1:-}"
+case "$THEME" in
+  whitesur|colloid|fluent|orchis|layan) ;;
+  -h|--help|"") echo "Usage: install-lxqt-theme {whitesur|colloid|fluent|orchis|layan}"; exit 0 ;;
+  *) echo "Unknown LXQt theme: $THEME" >&2; exit 2 ;;
+esac
+ROOT="$HOME/.local/src/lxqt-modern-themes"
+mkdir -p "$ROOT" "$HOME/.config/Kvantum"
+case "$THEME" in
+  whitesur) REPO="https://github.com/vinceliuice/WhiteSur-kde.git" ;;
+  colloid) REPO="https://github.com/vinceliuice/Colloid-kde.git" ;;
+  fluent) REPO="https://github.com/vinceliuice/Fluent-kde.git" ;;
+  orchis) REPO="https://github.com/vinceliuice/Orchis-kde.git" ;;
+  layan) REPO="https://github.com/vinceliuice/Layan-kde.git" ;;
+esac
+DIR="$ROOT/$THEME"
+if [[ ! -d "$DIR/.git" ]]; then git clone --depth=1 "$REPO" "$DIR"; fi
+[[ -d "$DIR/Kvantum" ]] || { echo "Upstream repository has no Kvantum theme assets." >&2; exit 1; }
+(cd "$DIR"; ./install.sh)
+mapfile -t variants < <(find "$DIR/Kvantum" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort)
+(("${#variants[@]}" > 0)) || { echo "No Kvantum variants found in upstream repository." >&2; exit 1; }
+selected="${variants[0]}"
+for variant in "${variants[@]}"; do
+  if [[ "$variant" =~ [Dd]ark ]]; then selected="$variant"; break; fi
+done
+if command -v kvantummanager >/dev/null; then
+  kvantummanager --set "$selected" || true
+fi
+cat > "$HOME/.config/Kvantum/kvantum.kvconfig" <<CFG
+[General]
+theme=$selected
+CFG
+mkdir -p "$HOME/.config/lxqt"
+echo "Installed $THEME Qt theme and selected Kvantum variant: $selected"
+echo "If LXQt apps do not refresh, log out and back in."

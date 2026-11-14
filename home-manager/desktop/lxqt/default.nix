@@ -1,2 +1,3 @@
-# Home Manager profile for lxqt.
-{ ... }: { }
+{ ... }: {
+  home.sessionVariables.QT_STYLE_OVERRIDE = "kvantum";
+}

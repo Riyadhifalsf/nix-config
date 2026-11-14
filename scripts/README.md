@@ -42,9 +42,17 @@ Run one of these inside a Plasma session:
 
 Plasma themes are installed in user-level directories. When KDE exposes a matching Global Theme ID, the installer applies it; otherwise it leaves the assets installed and explains where to select the theme in System Settings.
 
+For LXQt's native Qt widgets, use the matching Kvantum installer:
+
+- `./scripts/install-lxqt-theme whitesur`
+- `./scripts/install-lxqt-theme colloid`
+- `./scripts/install-lxqt-theme fluent`
+- `./scripts/install-lxqt-theme orchis`
+- `./scripts/install-lxqt-theme layan`
+
 ## Notes
 
 - LXDE is a legacy session assembled from upstream components because the pinned NixOS 24.11 release does not expose a native LXDE desktopManager option. LXQt is the maintained Qt alternative.
-- GTK themes do not automatically theme every Qt/KDE widget. Plasma and LXQt need their own Qt/Kvantum settings for a fully consistent appearance.
+- GTK themes do not automatically theme every Qt/KDE widget. Plasma and LXQt have separate native Qt/Kvantum installers.
 - The theme scripts clone upstream projects to `~/.local/src`; review upstream licenses and project changes before installing.
 - Keep the current GNOME profile available until another profile has built and booted successfully.
