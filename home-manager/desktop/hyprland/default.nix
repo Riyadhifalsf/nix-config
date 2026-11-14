@@ -1,5 +1,3 @@
-# Hyprland user profile. Import only when the Hyprland system profile is enabled.
-{ ... }:
-{
-  wayland.windowManager.hyprland.enable = true;
-}
+# ML4W owns the Hyprland user configuration under ~/.config.
+# Keep Home Manager from generating a competing default hyprland.conf.
+{ ... }: { }

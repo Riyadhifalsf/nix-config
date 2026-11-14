@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+PROFILE="${1:-}"
+shift || true
+case "$PROFILE" in
+  plasma|hyprland) ;;
+  *) echo "Usage: install-desktop-profile plasma|hyprland [--build|--switch] [--yes] [--skip-dotfiles]" >&2; exit 2 ;;
+esac
+
+MODE=switch
+ASSUME_YES=false
+SKIP_DOTFILES=false
+while (($#)); do
+  case "$1" in
+    --build) MODE=build ;;
+    --switch) MODE=switch ;;
+    --yes|-y) ASSUME_YES=true ;;
+    --skip-dotfiles) SKIP_DOTFILES=true ;;
+    -h|--help)
+      echo "Usage: install-$PROFILE [--build|--switch] [--yes] [--skip-dotfiles]"
+      echo "  --build           Build without activating"
+      echo "  --switch          Build and activate (default)"
+      echo "  --yes             Skip confirmation"
+      if [[ "$PROFILE" == hyprland ]]; then echo "  --skip-dotfiles   Skip ML4W config deployment"; fi
+      exit 0 ;;
+    *) echo "Unknown option: $1" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "Run inside nix-config." >&2; exit 1; }
+cd "$ROOT"
+HOST_FILE="$ROOT/hosts/babeh/default.nix"
+HM_FILE="$ROOT/home-manager/babeh.nix"
+[[ -f /etc/NIXOS ]] || { echo "This installer is intended for NixOS." >&2; exit 1; }
+command -v nix >/dev/null
+command -v nixos-rebuild >/dev/null
+command -v python3 >/dev/null
+[[ -f flake.nix && -f "$HOST_FILE" && -f "$HM_FILE" ]] || { echo "NixOS flake files are missing." >&2; exit 1; }
+
+if [[ -n "$(git status --porcelain -- "$HOST_FILE" "$HM_FILE" flake.nix modules/desktop home-manager/desktop)" ]]; then
+  echo "Uncommitted changes in desktop/flake files. Commit or stash them first." >&2
+  exit 1
+fi
+
+STAMP="$(date +%Y%m%d-%H%M%S)"
+BACKUP="$HOME/.local/state/nix-desktop-installer/backups/$STAMP-$PROFILE"
+mkdir -p "$BACKUP"
+cp -a "$HOST_FILE" "$BACKUP/host-default.nix"
+cp -a "$HM_FILE" "$BACKUP/babeh.nix"
+cp -a flake.nix "$BACKUP/flake.nix"
+
+python3 - "$PROFILE" "$HOST_FILE" "$HM_FILE" <<'PY'
+from pathlib import Path
+import sys
+profile, host_path, hm_path = sys.argv[1:]
+host, hm = Path(host_path), Path(hm_path)
+s = host.read_text().replace('    # GNOME desktop and GDM login manager\n', '')
+for line in ('    ../../modules/desktop/gnome\n', '    ../../modules/display-manager/gdm.nix\n',
+             '    ../../modules/desktop/plasma\n', '    ../../modules/desktop/hyprland\n',
+             '    ../../modules/display-manager/sddm.nix\n'):
+    s = s.replace(line, '')
+if profile == 'plasma':
+    insertion = '    # KDE Plasma 6 desktop and SDDM login manager\n    ../../modules/desktop/plasma\n    ../../modules/display-manager/sddm.nix\n'
+else:
+    insertion = '    # Hyprland desktop and SDDM login manager (ML4W dotfiles)\n    ../../modules/desktop/hyprland\n    ../../modules/display-manager/sddm.nix\n'
+marker = '    # Programs\n'
+if marker not in s:
+    raise SystemExit('Could not find Programs import marker in host config.')
+host.write_text(s.replace(marker, insertion + '\n' + marker, 1))
+
+s = hm.read_text()
+for name in ('gnome', 'plasma', 'hyprland'):
+    s = s.replace(f'    ./desktop/{name}\n', '')
+marker = '    ../modules/programs/zsh/zsh.nix\n'
+if marker not in s:
+    raise SystemExit('Could not find Home Manager desktop import marker.')
+hm.write_text(s.replace(marker, marker + f'    ./desktop/{profile}\n', 1))
+PY
+
+echo "Selected desktop profile: $PROFILE"
+echo "Backup: $BACKUP"
+if [[ "$PROFILE" == hyprland ]]; then
+  echo "Hyprland and Quickshell will use nixpkgs-unstable for current ML4W compatibility."
+fi
+
+if [[ "$PROFILE" == hyprland ]]; then
+  nix eval --json ".#nixosConfigurations.babeh.config.programs.hyprland.enable" >/dev/null
+else
+  nix eval --json ".#nixosConfigurations.babeh.config.services.desktopManager.plasma6.enable" >/dev/null
+fi
+
+if [[ "$MODE" == build ]]; then
+  nixos-rebuild build --flake ".#babeh"
+  echo "Build completed. Profile prepared but not activated."
+  exit 0
+fi
+
+if [[ "$ASSUME_YES" != true ]]; then
+  echo "This will switch the active desktop profile to $PROFILE."
+  read -r -p "Continue? [y/N] " answer
+  [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled. Backup kept at $BACKUP"; exit 0; }
+fi
+
+sudo nixos-rebuild switch --flake ".#babeh"
+
+if [[ "$PROFILE" == hyprland && "$SKIP_DOTFILES" != true ]]; then
+  DOTFILES="$HOME/.mydotfiles/com.ml4w.dotfiles"
+  if [[ -e "$DOTFILES" ]]; then
+    echo "ML4W destination already exists: $DOTFILES"
+    echo "Not overwriting an existing installation."
+    exit 0
+  fi
+  mkdir -p "$(dirname "$DOTFILES")"
+  git clone --depth=1 https://github.com/mylinuxforwork/dotfiles.git "$DOTFILES"
+  CONFIG_SOURCE="$DOTFILES/dotfiles/.config"
+  [[ -d "$CONFIG_SOURCE/hypr" ]] || { echo "ML4W clone is missing .config/hypr; refusing deployment." >&2; exit 1; }
+  DEPLOY_BACKUP="$HOME/.local/state/ml4w-backups/$STAMP"
+  mkdir -p "$DEPLOY_BACKUP" "$HOME/.config"
+  shopt -s dotglob nullglob
+  for source in "$CONFIG_SOURCE"/*; do
+    name="$(basename "$source")"
+    target="$HOME/.config/$name"
+    if [[ -e "$target" || -L "$target" ]]; then mv "$target" "$DEPLOY_BACKUP/$name"; fi
+    ln -s "$source" "$target"
+  done
+  echo "ML4W config deployed. Previous ~/.config entries backed up to $DEPLOY_BACKUP"
+  echo "Log out and select Hyprland (Wayland) from SDDM."
+fi

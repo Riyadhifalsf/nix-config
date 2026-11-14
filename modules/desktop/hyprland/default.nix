@@ -1,14 +1,26 @@
-# Hyprland system profile. Import this instead of another desktop profile.
+# NixOS base for the current ML4W Hyprland dotfiles.
 { pkgs, ... }:
 {
-  programs.hyprland.enable = true;
-
-  # Portals are required for file pickers, screen sharing and desktop integration.
-  xdg.portal = {
+  programs.hyprland = {
     enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    package = pkgs.unstable.hyprland;
+    portalPackage = pkgs.unstable.xdg-desktop-portal-hyprland;
+    xwayland.enable = true;
   };
 
-  # Keep the system-level Hyprland module focused on the compositor.
-  # User keybindings, appearance and Waybar belong in Home Manager.
+  xdg.portal = {
+    enable = true;
+    extraPortals = [
+      pkgs.unstable.xdg-desktop-portal-hyprland
+      pkgs.xdg-desktop-portal-gtk
+    ];
+  };
+
+  environment.systemPackages = with pkgs.unstable; [
+    quickshell kitty waybar rofi-wayland walker matugen awww
+    cliphist hypridle hyprlock hyprsunset grim slurp wl-clipboard
+    brightnessctl playerctl nwg-look qt6ct bibata-cursors
+    papirus-icon-theme font-awesome oh-my-posh imagemagick jq socat
+    networkmanagerapplet pavucontrol nautilus
+  ];
 }

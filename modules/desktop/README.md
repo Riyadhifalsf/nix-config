@@ -1,17 +1,9 @@
-# Desktop environments
+# Desktop profiles
 
-Each directory is one mutually exclusive NixOS desktop profile:
+Import exactly one desktop profile in hosts/babeh/default.nix.
 
-- `gnome/default.nix` — GNOME (currently selected by `hosts/babeh/default.nix`).
-- `hyprland/default.nix` — Hyprland compositor and XDG desktop portals.
-- `plasma/default.nix` — KDE Plasma 6.
+- gnome/: GNOME with GDM.
+- plasma/: KDE Plasma 6; pair with modules/display-manager/sddm.nix.
+- hyprland/: Hyprland and ML4W runtime dependencies from nixpkgs-unstable; pair with SDDM.
 
-Select exactly one profile in `hosts/babeh/default.nix`. Do not import multiple
-profiles together unless intentionally configuring a multi-desktop machine.
-
-Display managers are separate under `modules/display-manager/`:
-- `gdm.nix` for GNOME.
-- `sddm.nix` for Plasma or Hyprland.
-
-Switch both the desktop profile and display manager together. The current host
-continues to use GNOME + GDM; the alternative profiles are prepared but inactive.
+The ML4W project documents Arch, Fedora, Ubuntu/apt and openSUSE installation flows, not NixOS. This repository integrates its dotfiles with NixOS and does not run the upstream distro package installer.
