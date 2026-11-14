@@ -280,6 +280,35 @@ let
   -st-background-effect: blur;
 }
 
+/* Quick Center toggle state colors: dark while OFF, neutral keyboard-gray while ON. */
+.quick-settings .quick-toggle:not(:checked),
+.quick-settings .quick-menu-toggle:not(:checked),
+.quick-settings .quick-menu-toggle .quick-toggle:not(:checked) {
+  color: rgba(255, 255, 255, 0.88) !important;
+  background-color: rgba(12, 16, 24, 0.48) !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.14) !important;
+}
+
+.quick-settings .quick-toggle:checked,
+.quick-settings .quick-toggle:checked:hover,
+.quick-settings .quick-toggle:checked:active,
+.quick-settings .quick-menu-toggle:checked,
+.quick-settings .quick-menu-toggle .quick-toggle:checked {
+  color: #ffffff !important;
+  background-color: rgba(190, 198, 210, 0.34) !important;
+  background-image: none !important;
+  border-color: rgba(235, 240, 248, 0.58) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 2px 10px rgba(0, 0, 0, 0.12) !important;
+}
+
+.quick-settings .quick-toggle:not(:checked):hover,
+.quick-settings .quick-menu-toggle:not(:checked):hover .quick-toggle {
+  background-color: rgba(30, 38, 52, 0.62) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+}
+
 CSS
         mkdir -p "$out/share/themes/WhiteSur-Dark/gnome-shell/assets"
         cat > "$out/share/themes/WhiteSur-Dark/gnome-shell/assets/activities.svg" <<'NIXLOGO'
@@ -552,6 +581,7 @@ in
       enabled-extensions = [
         "user-theme@gnome-shell-extensions.gcampax.github.com"
         "desktop-commander-toggle@babeh"
+        "on-screen-keyboard-toggle@babeh"
         "lazy-workspaces@babeh"
         "blur-my-shell@aunetx"
       ];
