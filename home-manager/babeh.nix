@@ -106,25 +106,6 @@ let
   -st-background-effect: blur;
 }
 
-/* Compact Quick Settings action buttons, matching Firefox Monterey traffic lights:
-   16px circular targets with a 4px horizontal breathing gap. */
-.quick-settings .quick-menu-toggle .quick-toggle-arrow,
-.quick-settings .quick-settings-system-item .icon-button {
-  min-width: 16px !important;
-  min-height: 16px !important;
-  max-width: 16px !important;
-  max-height: 16px !important;
-  padding: 0 !important;
-  margin: 0 2px !important;
-  border-radius: 999px !important;
-  background-clip: padding-box;
-}
-
-.quick-settings .quick-menu-toggle .quick-toggle-arrow > StIcon,
-.quick-settings .quick-settings-system-item .icon-button > StIcon {
-  icon-size: 10px !important;
-}
-
 /* Luminous glass finish: soft white bloom around the panel and controls. */
 .quick-settings {
   border-color: rgba(255, 255, 255, 0.38) !important;
@@ -300,10 +281,10 @@ in
       headerbar .titlebutton.close:focus,
       headerbar .titlebutton.minimize:focus,
       headerbar .titlebutton.maximize:focus {
-        min-width: 6px !important;
-        min-height: 6px !important;
-        max-width: 6px !important;
-        max-height: 6px !important;
+        min-width: 10px !important;
+        min-height: 10px !important;
+        max-width: 10px !important;
+        max-height: 10px !important;
         padding: 0 !important;
         margin: 0 2px !important;
         border: 0 !important;
@@ -353,16 +334,16 @@ in
       headerbar windowcontrols > button.close,
       headerbar windowcontrols > button.minimize,
       headerbar windowcontrols > button.maximize {
-        min-width: 9px !important;
-        min-height: 9px !important;
-        max-width: 9px !important;
-        max-height: 9px !important;
+        min-width: 10px !important;
+        min-height: 10px !important;
+        max-width: 10px !important;
+        max-height: 10px !important;
         padding: 0 !important;
         margin: 0 3px !important;
         border: 0 !important;
         border-radius: 999px !important;
         background-image: none !important;
-        background-size: 9px 9px !important;
+        background-size: 10px 10px !important;
         box-shadow: none !important;
       }
 
