@@ -584,6 +584,41 @@ in
         background-image: none !important;
         color: #28c840 !important;
       }
+
+      /* Last-resort compact sizing for libadwaita's actual windowcontrols
+         buttons. Target the whole control row so theme padding cannot keep
+         the hit areas visually oversized. */
+      headerbar windowcontrols,
+      windowcontrols {
+        min-height: 10px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -gtk-icon-size: 0px;
+      }
+      headerbar windowcontrols > button,
+      windowcontrols > button {
+        min-width: 8px !important;
+        max-width: 8px !important;
+        min-height: 8px !important;
+        max-height: 8px !important;
+        padding: 0 !important;
+        margin: 0 3px !important;
+        border-width: 0 !important;
+        border-radius: 50% !important;
+        font-size: 0 !important;
+        -gtk-icon-size: 0px;
+        box-shadow: none !important;
+      }
+      headerbar windowcontrols > button > *,
+      windowcontrols > button > * {
+        min-width: 0 !important;
+        max-width: 0 !important;
+        min-height: 0 !important;
+        max-height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        opacity: 0 !important;
+      }
     '';
 
   };
