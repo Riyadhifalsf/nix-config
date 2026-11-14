@@ -311,10 +311,10 @@ in
       headerbar .titlebutton.close:focus,
       headerbar .titlebutton.minimize:focus,
       headerbar .titlebutton.maximize:focus {
-        min-width: 10px !important;
-        min-height: 10px !important;
-        max-width: 10px !important;
-        max-height: 10px !important;
+        min-width: 8px !important;
+        min-height: 8px !important;
+        max-width: 8px !important;
+        max-height: 8px !important;
         padding: 0 !important;
         margin: 0 2px !important;
         border: 0 !important;
@@ -385,16 +385,16 @@ in
       headerbar windowcontrols > button.close,
       headerbar windowcontrols > button.minimize,
       headerbar windowcontrols > button.maximize {
-        min-width: 10px !important;
-        min-height: 10px !important;
-        max-width: 10px !important;
-        max-height: 10px !important;
+        min-width: 8px !important;
+        min-height: 8px !important;
+        max-width: 8px !important;
+        max-height: 8px !important;
         padding: 0 !important;
         margin: 0 3px !important;
         border: 0 !important;
         border-radius: 999px !important;
         background-image: none !important;
-        background-size: 10px 10px !important;
+        background-size: 8px 8px !important;
         box-shadow: none !important;
       }
 
