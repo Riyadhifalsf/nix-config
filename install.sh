@@ -81,10 +81,10 @@ choose_from() {
   local prompt="$1"; shift
   local -a options=("$@")
   local i answer
-  echo
-  echo "$prompt"
-  for i in "${!options[@]}"; do printf '  %d) %s\n' "$((i+1))" "${options[$i]}"; done
-  printf '  0) Kembali\n'
+  echo >&2
+  echo "$prompt" >&2
+  for i in "${!options[@]}"; do printf '  %d) %s\n' "$((i+1))" "${options[$i]}" >&2; done
+  printf '  0) Kembali\n' >&2
   read -r -p '> ' answer
   [[ "$answer" =~ ^[0-9]+$ ]] || return 1
   (( answer > 0 && answer <= ${#options[@]} )) || return 1
