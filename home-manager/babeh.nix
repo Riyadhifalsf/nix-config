@@ -398,9 +398,17 @@ in
       /* Explicit standalone WhiteSur libadwaita stylesheet and relative assets. */
       @import url("file://${whiteSurTheme}/share/themes/WhiteSur-Dark/libadwaita/gtk.css");
 
+      /* GNOME Console only: translucent terminal surface; preserve text and inset. */
+      window:has(vte-terminal),
+      window:has(vte-terminal) .background {
+        background-color: rgba(18, 25, 38, 0.28) !important;
+        background-image: none !important;
+      }
+
       vte-terminal,
       vte-terminal.terminal {
         padding: 20px 28px !important;
+        background-color: rgba(18, 25, 38, 0.28) !important;
         background-clip: padding-box;
       }
     '';
@@ -565,6 +573,17 @@ in
       quick-settings-corner-radius = 26;
       submenu-corner-radius = 22;
       style-popup = 2;
+    };
+
+    # Apply dynamic frosted-glass blur only to GNOME Console (KGX).
+    "org/gnome/shell/extensions/blur-my-shell/applications" = {
+      blur = true;
+      static-blur = false;
+      enable-all = false;
+      whitelist = [ "kgx" ];
+      opacity = 255;
+      dynamic-opacity = false;
+      blur-menus = true;
     };
   };
 
