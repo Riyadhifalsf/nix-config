@@ -546,6 +546,7 @@ in
         "user-theme@gnome-shell-extensions.gcampax.github.com"
         "desktop-commander-toggle@babeh"
         "on-screen-keyboard-toggle@babeh"
+        "menus-panel@babeh"
         "lazy-workspaces@babeh"
         "blur-my-shell@aunetx"
       ];

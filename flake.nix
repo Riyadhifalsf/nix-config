@@ -317,6 +317,10 @@
                     mkdir -p "$keyboard_extension_dir"
                     cp ${./extensions/on-screen-keyboard-toggle}/metadata.json ${./extensions/on-screen-keyboard-toggle}/extension.js "$keyboard_extension_dir/"
 
+                    menus_extension_dir="$out/share/gnome-shell/extensions/menus-panel@babeh"
+                    mkdir -p "$menus_extension_dir"
+                    cp ${./extensions/menus-panel}/metadata.json ${./extensions/menus-panel}/extension.js "$menus_extension_dir/"
+
                     lazy_extension_dir="$out/share/gnome-shell/extensions/lazy-workspaces@babeh"
                     mkdir -p "$lazy_extension_dir/schemas"
                     cp ${./extensions/lazy-workspaces}/metadata.json ${./extensions/lazy-workspaces}/extension.js "$lazy_extension_dir/"

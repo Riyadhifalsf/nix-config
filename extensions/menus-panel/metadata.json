@@ -1,0 +1,7 @@
+{
+  "uuid": "menus-panel@babeh",
+  "name": "Menus Panel",
+  "description": "Adds a Menus launcher to the GNOME top bar, immediately left of Quick Settings.",
+  "shell-version": ["47"],
+  "version": 1
+}
