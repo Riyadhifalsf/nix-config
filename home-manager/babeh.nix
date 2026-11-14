@@ -282,6 +282,76 @@ let
 
 CSS
       fi
+
+      # Put titlebar controls in the WhiteSur theme itself. GTK4's gtk.css
+      # points to this same theme stylesheet, so both GTK3 and GTK4 get the
+      # same compact macOS traffic lights without per-user GTK overrides.
+      theme_css="$out/share/themes/WhiteSur-Dark/gtk-3.0/gtk.css"
+      if [ -f "$theme_css" ]; then
+        cat >> "$theme_css" <<'CSS'
+
+/* WhiteSur compact macOS traffic lights: theme-level styling. */
+headerbar .titlebutton,
+headerbar .titlebutton.close,
+headerbar .titlebutton.minimize,
+headerbar .titlebutton.maximize {
+  min-width: 8px !important;
+  max-width: 8px !important;
+  min-height: 8px !important;
+  max-height: 8px !important;
+  padding: 0 !important;
+  margin: 0 3px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+headerbar .titlebutton.close,
+headerbar .titlebutton.close:hover,
+headerbar .titlebutton.close:backdrop { background: #ff5f57 !important; }
+headerbar .titlebutton.minimize,
+headerbar .titlebutton.minimize:hover,
+headerbar .titlebutton.minimize:backdrop { background: #febc2e !important; }
+headerbar .titlebutton.maximize,
+headerbar .titlebutton.maximize:hover,
+headerbar .titlebutton.maximize:backdrop { background: #28c840 !important; }
+headerbar .titlebutton image { opacity: 0 !important; }
+
+windowcontrols,
+headerbar windowcontrols {
+  min-height: 12px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+windowcontrols > button,
+headerbar windowcontrols > button,
+headerbar windowhandle windowcontrols > button {
+  min-width: 8px !important;
+  max-width: 8px !important;
+  min-height: 8px !important;
+  max-height: 8px !important;
+  padding: 0 !important;
+  margin: 0 3px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background-image: none !important;
+  background-size: 8px 8px !important;
+  box-shadow: none !important;
+  -gtk-icon-size: 0px;
+}
+windowcontrols button.close,
+windowcontrols button.close:hover,
+windowcontrols button.close:backdrop { background: #ff5f57 !important; }
+windowcontrols button.minimize,
+windowcontrols button.minimize:hover,
+windowcontrols button.minimize:backdrop { background: #febc2e !important; }
+windowcontrols button.maximize,
+windowcontrols button.maximize:hover,
+windowcontrols button.maximize:backdrop { background: #28c840 !important; }
+windowcontrols button > image,
+windowcontrols button > * { opacity: 0 !important; }
+CSS
+      fi
     '';
   });
 in
@@ -361,263 +431,12 @@ in
     gtk4.extraConfig.gtk-application-prefer-dark-theme = true;
     gtk4.extraConfig.gtk-decoration-layout = "close,minimize,maximize:";
 
-    # Compact macOS traffic lights: small solid circles without glyphs.
-    # Place macOS traffic lights on the left in close/minimize/maximize order.
-    gtk3.extraCss = ''
-      /* GTK3: tiny macOS traffic-light dots; remove WhiteSur icon artwork. */
-      headerbar .titlebutton,
-      headerbar .titlebutton.close,
-      headerbar .titlebutton.minimize,
-      headerbar .titlebutton.maximize,
-      headerbar .titlebutton.close:hover,
-      headerbar .titlebutton.minimize:hover,
-      headerbar .titlebutton.maximize:hover,
-      headerbar .titlebutton.close:backdrop,
-      headerbar .titlebutton.minimize:backdrop,
-      headerbar .titlebutton.maximize:backdrop,
-      headerbar .titlebutton.close:backdrop:hover,
-      headerbar .titlebutton.minimize:backdrop:hover,
-      headerbar .titlebutton.maximize:backdrop:hover,
-      headerbar .titlebutton.close:active,
-      headerbar .titlebutton.minimize:active,
-      headerbar .titlebutton.maximize:active,
-      headerbar .titlebutton.close:focus,
-      headerbar .titlebutton.minimize:focus,
-      headerbar .titlebutton.maximize:focus {
-        min-width: 6px !important;
-        min-height: 6px !important;
-        max-width: 6px !important;
-        max-height: 6px !important;
-        padding: 0 !important;
-        margin: 0 2px !important;
-        border: 0 !important;
-        border-radius: 999px !important;
-        background-image: none !important;
-        box-shadow: none !important;
-      }
-      headerbar .titlebutton image {
-        min-width: 0 !important;
-        min-height: 0 !important;
-        max-width: 0 !important;
-        max-height: 0 !important;
-        -gtk-icon-size: 0px;
-        opacity: 0 !important;
-      }
-      headerbar .titlebutton.close,
-      headerbar .titlebutton.close:hover,
-      headerbar .titlebutton.close:backdrop,
-      headerbar .titlebutton.close:backdrop:hover {
-        background-color: #ff5f57 !important;
-        background-image: radial-gradient(circle, #ff5f57 0%, #ff5f57 100%) !important;
-      }
-      headerbar .titlebutton.minimize,
-      headerbar .titlebutton.minimize:hover,
-      headerbar .titlebutton.minimize:backdrop,
-      headerbar .titlebutton.minimize:backdrop:hover {
-        background-color: #febc2e !important;
-        background-image: radial-gradient(circle, #febc2e 0%, #febc2e 100%) !important;
-      }
-      headerbar .titlebutton.maximize,
-      headerbar .titlebutton.maximize:hover,
-      headerbar .titlebutton.maximize:backdrop,
-      headerbar .titlebutton.maximize:backdrop:hover {
-        background-color: #28c840 !important;
-        background-image: radial-gradient(circle, #28c840 0%, #28c840 100%) !important;
-      }
-      /* Force macOS traffic-light fills after WhiteSur theme rules. */
-      headerbar button.titlebutton.close,
-      headerbar button.titlebutton.close:hover,
-      headerbar button.titlebutton.close:active,
-      headerbar button.titlebutton.close:backdrop,
-      headerbar button.titlebutton.close:backdrop:hover {
-        background: #ff5f57 !important;
-        background-image: none !important;
-        color: #ff5f57 !important;
-      }
-      headerbar button.titlebutton.minimize,
-      headerbar button.titlebutton.minimize:hover,
-      headerbar button.titlebutton.minimize:active,
-      headerbar button.titlebutton.minimize:backdrop,
-      headerbar button.titlebutton.minimize:backdrop:hover {
-        background: #febc2e !important;
-        background-image: none !important;
-        color: #febc2e !important;
-      }
-      headerbar button.titlebutton.maximize,
-      headerbar button.titlebutton.maximize:hover,
-      headerbar button.titlebutton.maximize:active,
-      headerbar button.titlebutton.maximize:backdrop,
-      headerbar button.titlebutton.maximize:backdrop:hover {
-        background: #28c840 !important;
-        background-image: none !important;
-        color: #28c840 !important;
-      }
-    '';
-
-    # GTK4 / WhiteSur sets 16px button artwork and 16px minimums. Override the
-    # exact button states, including their background images, not just the child image.
+    # Terminal content inset is independent of window decoration styling.
     gtk4.extraCss = ''
-      /* KGX 47 uses GTK4 + VTE 0.78. Apply real inset to the terminal node. */
       vte-terminal,
       vte-terminal.terminal {
         padding: 20px 28px !important;
         background-clip: padding-box;
-      }
-
-      /* GTK4/libadwaita window controls: compact macOS traffic-light dots. */
-      windowcontrols > button.close,
-      windowcontrols > button.close:hover,
-      windowcontrols > button.close:active,
-      windowcontrols > button.close:focus,
-      windowcontrols > button.close:backdrop,
-      windowcontrols > button.close:backdrop:hover,
-      windowcontrols > button.minimize,
-      windowcontrols > button.minimize:hover,
-      windowcontrols > button.minimize:active,
-      windowcontrols > button.minimize:focus,
-      windowcontrols > button.minimize:backdrop,
-      windowcontrols > button.minimize:backdrop:hover,
-      windowcontrols > button.maximize,
-      windowcontrols > button.maximize:hover,
-      windowcontrols > button.maximize:active,
-      windowcontrols > button.maximize:focus,
-      windowcontrols > button.maximize:backdrop,
-      windowcontrols > button.maximize:backdrop:hover,
-      headerbar windowcontrols > button.close,
-      headerbar windowcontrols > button.minimize,
-      headerbar windowcontrols > button.maximize,
-      windowcontrols button.close,
-      windowcontrols button.minimize,
-      windowcontrols button.maximize {
-        min-width: 6px !important;
-        min-height: 6px !important;
-        max-width: 6px !important;
-        max-height: 6px !important;
-        padding: 0 !important;
-        margin: 0 3px !important;
-        border: 0 !important;
-        border-radius: 999px !important;
-        background-image: none !important;
-        background-size: 6px 6px !important;
-        box-shadow: none !important;
-      }
-
-      windowcontrols button.close,
-      windowcontrols button.close:hover,
-      windowcontrols button.close:backdrop,
-      windowcontrols button.close:backdrop:hover,
-      headerbar windowhandle box windowcontrols button.close,
-      headerbar windowhandle box windowcontrols button.close:backdrop {
-        background-color: #ff5f57 !important;
-        background-image: radial-gradient(circle, #ff5f57 0%, #ff5f57 100%) !important;
-      }
-      windowcontrols button.minimize,
-      windowcontrols button.minimize:hover,
-      windowcontrols button.minimize:backdrop,
-      windowcontrols button.minimize:backdrop:hover,
-      headerbar windowhandle box windowcontrols button.minimize,
-      headerbar windowhandle box windowcontrols button.minimize:backdrop {
-        background-color: #febc2e !important;
-        background-image: radial-gradient(circle, #febc2e 0%, #febc2e 100%) !important;
-      }
-      windowcontrols button.maximize,
-      windowcontrols button.maximize:hover,
-      windowcontrols button.maximize:backdrop,
-      windowcontrols button.maximize:backdrop:hover,
-      headerbar windowhandle box windowcontrols button.maximize,
-      headerbar windowhandle box windowcontrols button.maximize:backdrop {
-        background-color: #28c840 !important;
-        background-image: radial-gradient(circle, #28c840 0%, #28c840 100%) !important;
-      }
-
-      windowcontrols > button > image,
-      headerbar windowcontrols button > image {
-        min-width: 0 !important;
-        min-height: 0 !important;
-        max-width: 0 !important;
-        max-height: 0 !important;
-        -gtk-icon-size: 0px;
-        padding: 0 !important;
-        margin: 0 !important;
-        opacity: 0 !important;
-      }
-      /* Force GTK4/libadwaita traffic-light colors over WhiteSur artwork. */
-      headerbar windowcontrols button.close,
-      headerbar windowcontrols button.close:hover,
-      headerbar windowcontrols button.close:active,
-      headerbar windowcontrols button.close:backdrop,
-      headerbar windowcontrols button.close:backdrop:hover,
-      windowcontrols button.close,
-      windowcontrols button.close:hover,
-      windowcontrols button.close:active,
-      windowcontrols button.close:backdrop,
-      windowcontrols button.close:backdrop:hover {
-        background: #ff5f57 !important;
-        background-image: none !important;
-        color: #ff5f57 !important;
-      }
-      headerbar windowcontrols button.minimize,
-      headerbar windowcontrols button.minimize:hover,
-      headerbar windowcontrols button.minimize:active,
-      headerbar windowcontrols button.minimize:backdrop,
-      headerbar windowcontrols button.minimize:backdrop:hover,
-      windowcontrols button.minimize,
-      windowcontrols button.minimize:hover,
-      windowcontrols button.minimize:active,
-      windowcontrols button.minimize:backdrop,
-      windowcontrols button.minimize:backdrop:hover {
-        background: #febc2e !important;
-        background-image: none !important;
-        color: #febc2e !important;
-      }
-      headerbar windowcontrols button.maximize,
-      headerbar windowcontrols button.maximize:hover,
-      headerbar windowcontrols button.maximize:active,
-      headerbar windowcontrols button.maximize:backdrop,
-      headerbar windowcontrols button.maximize:backdrop:hover,
-      windowcontrols button.maximize,
-      windowcontrols button.maximize:hover,
-      windowcontrols button.maximize:active,
-      windowcontrols button.maximize:backdrop,
-      windowcontrols button.maximize:backdrop:hover {
-        background: #28c840 !important;
-        background-image: none !important;
-        color: #28c840 !important;
-      }
-
-      /* Last-resort compact sizing for libadwaita's actual windowcontrols
-         buttons. Target the whole control row so theme padding cannot keep
-         the hit areas visually oversized. */
-      headerbar windowcontrols,
-      windowcontrols {
-        min-height: 10px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        -gtk-icon-size: 0px;
-      }
-      headerbar windowcontrols > button,
-      windowcontrols > button {
-        min-width: 8px !important;
-        max-width: 8px !important;
-        min-height: 8px !important;
-        max-height: 8px !important;
-        padding: 0 !important;
-        margin: 0 3px !important;
-        border-width: 0 !important;
-        border-radius: 50% !important;
-        font-size: 0 !important;
-        -gtk-icon-size: 0px;
-        box-shadow: none !important;
-      }
-      headerbar windowcontrols > button > *,
-      windowcontrols > button > * {
-        min-width: 0 !important;
-        max-width: 0 !important;
-        min-height: 0 !important;
-        max-height: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        opacity: 0 !important;
       }
     '';
 
