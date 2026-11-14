@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+git rev-parse --show-toplevel >/dev/null 2>&1 || {
+  echo "Run this script from inside nix-config." >&2
+  exit 1
+}
+STATE="$HOME/.local/state/whitesur-kde"
+SOURCE="$HOME/.local/src/whitesur-kde"
+BACKUP="$STATE/backups/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$SOURCE" "$BACKUP"
+
+clone_or_reuse() {
+  local url="$1" dest="$2"
+  if [[ -d "$dest/.git" ]]; then
+    echo "Using existing source: $dest"
+  else
+    [[ ! -e "$dest" ]] || { echo "Refusing to overwrite $dest" >&2; exit 1; }
+    git clone --depth=1 "$url" "$dest"
+  fi
+}
+
+KDE_REPO="$SOURCE/WhiteSur-kde"
+ICON_REPO="$SOURCE/WhiteSur-icon-theme"
+CURSOR_REPO="$SOURCE/WhiteSur-cursors"
+clone_or_reuse https://github.com/vinceliuice/WhiteSur-kde.git "$KDE_REPO"
+clone_or_reuse https://github.com/vinceliuice/WhiteSur-icon-theme.git "$ICON_REPO"
+clone_or_reuse https://github.com/vinceliuice/WhiteSur-cursors.git "$CURSOR_REPO"
+
+# Preserve existing user-installed WhiteSur assets before upstream installers replace them.
+for path in   "$HOME/.local/share/aurorae/themes/WhiteSur"*   "$HOME/.local/share/color-schemes/WhiteSur"*   "$HOME/.local/share/plasma/desktoptheme/WhiteSur"*   "$HOME/.local/share/plasma/look-and-feel/com.github.vinceliuice.WhiteSur"*   "$HOME/.local/share/wallpapers/WhiteSur"*   "$HOME/.local/share/icons/WhiteSur"*   "$HOME/.config/Kvantum/WhiteSur"*   "$HOME/.local/share/icons/WhiteSur-cursors"; do
+  [[ -e "$path" || -L "$path" ]] || continue
+  dest="$BACKUP/${path#"$HOME/"}"
+  mkdir -p "$(dirname "$dest")"
+  cp -a "$path" "$dest"
+done
+
+echo "Installing WhiteSur KDE dark theme..."
+(cd "$KDE_REPO" && ./install.sh --color dark)
+
+echo "Installing WhiteSur icons with KDE Plasma branding..."
+(cd "$ICON_REPO" && ./install.sh --theme default --kde-plasma)
+
+echo "Installing WhiteSur cursor theme..."
+(cd "$CURSOR_REPO" && ./install.sh)
+
+# Configure Plasma's next login to use the matching WhiteSur components.
+if ! command -v kwriteconfig6 >/dev/null 2>&1; then
+  echo "kwriteconfig6 is unavailable. Assets are installed; apply WhiteSur from Plasma System Settings." >&2
+  exit 1
+fi
+kwriteconfig6 --file kdeglobals --group General --key ColorScheme WhiteSurDark
+kwriteconfig6 --file kdeglobals --group Icons --key Theme WhiteSur-dark
+kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle kvantum
+kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme WhiteSur-cursors
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme __aurorae__svg__WhiteSur-dark
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnLeft XAI
+kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key ButtonsOnRight ""
+kwriteconfig6 --file plasmarc --group Theme --key name WhiteSur-dark
+
+mkdir -p "$HOME/.config/Kvantum"
+cat > "$HOME/.config/Kvantum/kvantum.kvconfig" <<'KVANTUM'
+[General]
+theme=WhiteSurDark
+KVANTUM
+
+echo
+echo "WhiteSur KDE, icon, and cursor themes installed."
+echo "Plasma settings are prepared for the next KDE login."
+echo "Previous WhiteSur assets were backed up to: $BACKUP"
+echo "In Plasma, choose the WhiteSur-dark Global Theme if you want its full layout and wallpaper."

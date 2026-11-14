@@ -145,6 +145,10 @@ mkdir -p "$STATE_DIR"
 printf '%s\n%s\n%s\n' "$PROFILE" "$(sha256sum "$HOST_FILE" | awk '{print $1}')" "$(sha256sum "$HM_FILE" | awk '{print $1}')" > "$ACTIVE_MARKER.tmp"
 mv "$ACTIVE_MARKER.tmp" "$ACTIVE_MARKER"
 
+if [[ "$PROFILE" == plasma ]]; then
+  "$ROOT/scripts/install-whitesur-kde"
+fi
+
 if [[ "$PROFILE" == hyprland && "$SKIP_DOTFILES" != true ]]; then
   DOTFILES="$HOME/.mydotfiles/com.ml4w.dotfiles"
   if [[ -e "$DOTFILES" ]]; then
