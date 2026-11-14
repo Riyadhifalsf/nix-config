@@ -7,6 +7,55 @@ let
     panelOpacity = "45";
     panelSize = "default";
   }).overrideAttrs (old: {
+    postPatch = (old.postPatch or "") + ''
+      # WhiteSur GTK3/GTK4 title buttons are PNGs embedded into gtk.gresource.
+      # Recolor only the close-button palette; leave image dimensions, indexes,
+      # alpha/transparency, and the yellow/green assets untouched.
+      ${pkgs.python3}/bin/python3 - <<'PYPNG'
+import struct
+import zlib
+from pathlib import Path
+
+asset_dir = Path("src/assets/gtk/windows-assets/titlebutton")
+files = sorted(asset_dir.glob("titlebutton-close*.png"))
+if not files:
+    raise SystemExit(f"No WhiteSur close-button PNG assets found in {asset_dir}")
+
+signature = b"\x89PNG\r\n\x1a\n"
+patched = 0
+for path in files:
+    raw = path.read_bytes()
+    if not raw.startswith(signature):
+        raise SystemExit(f"Not a PNG: {path}")
+    out = bytearray(signature)
+    offset = len(signature)
+    palette_found = False
+    while offset < len(raw):
+        length = struct.unpack(">I", raw[offset:offset + 4])[0]
+        kind = raw[offset + 4:offset + 8]
+        payload = raw[offset + 8:offset + 8 + length]
+        if kind == b"PLTE":
+            if length == 0 or length % 3:
+                raise SystemExit(f"Invalid PNG palette: {path}")
+            # Near-black graphite so the dot remains discernible on dark chrome.
+            payload = bytes((28, 29, 31)) * (length // 3)
+            palette_found = True
+        crc = zlib.crc32(kind + payload) & 0xffffffff
+        out.extend(struct.pack(">I", len(payload)))
+        out.extend(kind)
+        out.extend(payload)
+        out.extend(struct.pack(">I", crc))
+        offset += length + 12
+    if not palette_found:
+        raise SystemExit(f"No indexed-color palette found: {path}")
+    path.write_bytes(out)
+    patched += 1
+
+print(f"Recolored {patched} WhiteSur close-button PNG states to black; geometry and alpha preserved.")
+if patched < 3:
+    raise SystemExit("Unexpectedly few close-button states were patched.")
+PYPNG
+    '';
     postInstall = (old.postInstall or "") + ''
       mkdir -p "$out/share/themes/WhiteSur-Dark/gnome-shell/assets"
       cat > "$out/share/themes/WhiteSur-Dark/gnome-shell/assets/activities.svg" <<'NIXLOGO'
