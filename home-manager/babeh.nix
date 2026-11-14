@@ -297,10 +297,17 @@ let
 .quick-settings .quick-menu-toggle:checked,
 .quick-settings .quick-menu-toggle .quick-toggle:checked {
   color: #ffffff !important;
-  background-color: rgba(190, 198, 210, 0.34) !important;
-  background-image: none !important;
-  border-color: rgba(235, 240, 248, 0.58) !important;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24), 0 2px 10px rgba(0, 0, 0, 0.12) !important;
+  background-color: rgba(196, 204, 216, 0.20) !important;
+  background-image: linear-gradient(145deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(226, 233, 243, 0.17) 42%,
+    rgba(150, 164, 184, 0.13) 100%) !important;
+  -st-background-effect: blur;
+  border-color: rgba(255, 255, 255, 0.52) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.10),
+    0 3px 12px rgba(0, 0, 0, 0.16) !important;
 }
 
 .quick-settings .quick-toggle:not(:checked):hover,
