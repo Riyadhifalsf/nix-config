@@ -68,11 +68,11 @@ log "Flake target: $FLAKE_HOST"
 log "Action: $ACTION"
 log "Checking NixOS configuration evaluation..."
 
-GNOME_ENABLED="$(nix eval --raw ".#nixosConfigurations.${FLAKE_HOST}.config.services.xserver.desktopManager.gnome.enable")" ||
+GNOME_ENABLED="$(nix eval --json ".#nixosConfigurations.${FLAKE_HOST}.config.services.xserver.desktopManager.gnome.enable")" ||
   die "Nix evaluation failed. Review the errors above."
 [[ "$GNOME_ENABLED" == "true" ]] || die "GNOME is not enabled in this flake target."
 
-GDM_ENABLED="$(nix eval --raw ".#nixosConfigurations.${FLAKE_HOST}.config.services.xserver.displayManager.gdm.enable")" ||
+GDM_ENABLED="$(nix eval --json ".#nixosConfigurations.${FLAKE_HOST}.config.services.xserver.displayManager.gdm.enable")" ||
   die "Could not verify GDM configuration."
 [[ "$GDM_ENABLED" == "true" ]] || warn "GDM is not enabled; verify your display manager before switching."
 
