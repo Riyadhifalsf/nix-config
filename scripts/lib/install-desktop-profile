@@ -55,6 +55,14 @@ mkdir -p "$BACKUP"
 cp -a "$HOST_FILE" "$BACKUP/host-default.nix"
 cp -a "$HM_FILE" "$BACKUP/babeh.nix"
 cp -a flake.nix "$BACKUP/flake.nix"
+RESTORE_ON_EXIT=true
+restore_profile() {
+  if [[ "$RESTORE_ON_EXIT" == true ]]; then
+    cp -a "$BACKUP/host-default.nix" "$HOST_FILE"
+    cp -a "$BACKUP/babeh.nix" "$HM_FILE"
+  fi
+}
+trap restore_profile EXIT
 
 python3 - "$PROFILE" "$HOST_FILE" "$HM_FILE" <<'PY'
 from pathlib import Path
@@ -98,17 +106,18 @@ fi
 
 if [[ "$MODE" == build ]]; then
   nixos-rebuild build --flake ".#babeh"
-  echo "Build completed. Profile prepared but not activated."
+  echo "Build completed successfully. Original desktop selection restored; rerun without --build to activate."
   exit 0
 fi
 
 if [[ "$ASSUME_YES" != true ]]; then
   echo "This will switch the active desktop profile to $PROFILE."
   read -r -p "Continue? [y/N] " answer
-  [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled. Backup kept at $BACKUP"; exit 0; }
+  [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled. Original desktop selection restored. Backup kept at $BACKUP"; exit 0; }
 fi
 
 sudo nixos-rebuild switch --flake ".#babeh"
+RESTORE_ON_EXIT=false
 
 if [[ "$PROFILE" == hyprland && "$SKIP_DOTFILES" != true ]]; then
   DOTFILES="$HOME/.mydotfiles/com.ml4w.dotfiles"
