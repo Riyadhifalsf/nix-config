@@ -1,6 +1,33 @@
 { lib, pkgs, ... }:
 
 let
+  # Upstream Blur my Shell includes the Popups blur controls for Quick Settings.
+  # nixpkgs 24.11 carries an older build without that feature, so package the
+  # GNOME 47-compatible upstream revision declaratively.
+  blurMyShell = pkgs.stdenvNoCC.mkDerivation {
+    pname = "blur-my-shell";
+    version = "78-${builtins.substring 0 7 "de65735d3ebdf6c28b97c32db31958321123b550"}";
+    src = pkgs.fetchFromGitHub {
+      owner = "aunetx";
+      repo = "blur-my-shell";
+      rev = "de65735d3ebdf6c28b97c32db31958321123b550";
+      hash = "sha256-mTDE8YSZVbE7Q7zqlIAXEtdELZVjbX9XA1n07cgDBxc=";
+    };
+    nativeBuildInputs = [ pkgs.glib pkgs.gnome-shell pkgs.gnumake pkgs.gettext pkgs.unzip ];
+    buildPhase = ''
+      runHook preBuild
+      make build
+      runHook postBuild
+    '';
+    installPhase = ''
+      runHook preInstall
+      mkdir -p "$out/share/gnome-shell/extensions/blur-my-shell@aunetx"
+      ${pkgs.unzip}/bin/unzip -q build/blur-my-shell@aunetx.shell-extension.zip -d "$out/share/gnome-shell/extensions/blur-my-shell@aunetx"
+      glib-compile-schemas "$out/share/gnome-shell/extensions/blur-my-shell@aunetx/schemas"
+      runHook postInstall
+    '';
+  };
+
   blueWallpaper = "file:///etc/gdm-background.jpg";
 
   # Extend WhiteSur's actual GNOME Shell stylesheet (not GTK CSS) so the
@@ -585,15 +612,28 @@ in
         "user-theme@gnome-shell-extensions.gcampax.github.com"
         "desktop-commander-toggle@babeh"
         "lazy-workspaces@babeh"
+        "blur-my-shell@aunetx"
       ];
     };
 
     "org/gnome/shell/extensions/user-theme" = {
       name = "WhiteSur-Dark";
     };
+
+    # Dynamic frosted-glass blur for GNOME Quick Settings and its submenus.
+    "org/gnome/shell/extensions/blur-my-shell/popup" = {
+      blur = true;
+      static-blur = false;
+      blur-quick-settings = true;
+      blur-submenus = true;
+      quick-settings-corner-radius = 26;
+      submenu-corner-radius = 22;
+      style-popup = 2;
+    };
   };
 
   home.packages = with pkgs; [
+    blurMyShell
     # Daily applications
     keepassxc
     bitwarden-desktop
