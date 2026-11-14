@@ -56,3 +56,16 @@ For LXQt's native Qt widgets, use the matching Kvantum installer:
 - GTK themes do not automatically theme every Qt/KDE widget. Plasma and LXQt have separate native Qt/Kvantum installers.
 - The theme scripts clone upstream projects to `~/.local/src`; review upstream licenses and project changes before installing.
 - Keep the current GNOME profile available until another profile has built and booted successfully.
+
+## Unified installer
+
+Use the single entry point from the repository root:
+
+- `./install.sh` — interactive menu for every desktop and theme installer.
+- `./install.sh desktop xfce --build` — test a desktop profile without switching.
+- `./install.sh gtk all` — install all five GTK themes.
+- `./install.sh gtk colloid --apply` — apply an installed GTK theme.
+- `./install.sh plasma-theme whitesur` — install a Plasma theme.
+- `./install.sh lxqt-theme fluent` — install an LXQt/Kvantum theme.
+
+The unified script delegates to the existing dedicated installers, so their profile backups, confirmation prompts, and activation checks remain in effect.
