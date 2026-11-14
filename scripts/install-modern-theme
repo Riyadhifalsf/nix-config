@@ -19,13 +19,24 @@ declare -A REPOS=(
   [graphite]="https://github.com/vinceliuice/Graphite-gtk-theme.git"
 )
 install_one() {
-  local key="$1" dir="$ROOT/$key" repo="${REPOS[$key]}"
+  local key="$1" apply_gtk4="${2:-true}" dir="$ROOT/$key" repo="${REPOS[$key]}"
   if [[ ! -d "$dir/.git" ]]; then git clone --depth=1 "$repo" "$dir"; fi
-  if [[ "$ACTION" == "--install" ]]; then
-    (cd "$dir"; ./install.sh --dest "$DEST" --color dark --size standard)
-  elif [[ ! -d "$DEST/$(case "$key" in whitesur) echo WhiteSur-Dark ;; colloid) echo Colloid-Dark ;; fluent) echo Fluent-Dark ;; orchis) echo Orchis-Dark ;; graphite) echo Graphite-Dark ;; esac)" ]]; then
+  if [[ "$ACTION" == "--apply" && ! -d "$DEST/$(case "$key" in whitesur) echo WhiteSur-Dark ;; colloid) echo Colloid-Dark ;; fluent) echo Fluent-Dark ;; orchis) echo Orchis-Dark ;; graphite) echo Graphite-Dark ;; esac)" ]]; then
     echo "$key is not installed yet; run ./scripts/install-modern-theme $key first." >&2
     return 1
+  fi
+  if [[ "$ACTION" == "--install" || "$ACTION" == "--apply" ]]; then
+    case "$key" in
+      whitesur)
+        args=(--dest "$DEST")
+        [[ "$apply_gtk4" == true ]] && args+=(--libadwaita)
+        ;;
+      *)
+        args=(--dest "$DEST" --color dark --size standard)
+        [[ "$apply_gtk4" == true ]] && args+=(--libadwaita)
+        ;;
+    esac
+    (cd "$dir"; ./install.sh "${args[@]}")
   fi
   case "$key" in
     whitesur) printf 'WhiteSur-Dark\n' ;;
@@ -36,11 +47,11 @@ install_one() {
   esac
 }
 if [[ "$THEME" == all ]]; then
-  for key in whitesur colloid fluent orchis graphite; do install_one "$key"; done
+  for key in whitesur colloid fluent orchis graphite; do install_one "$key" false; done
   echo "Installed all five GTK theme families. Choose one with install-modern-theme NAME --apply."
   exit 0
 fi
-THEME_NAME="$(install_one "$THEME")"
+THEME_NAME="$(install_one "$THEME" true)"
 if [[ "$ACTION" == "--install" ]]; then
   echo "Installed $THEME_NAME. Applying it now."
 fi
