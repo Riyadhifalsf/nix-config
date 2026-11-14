@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+THEME="${1:-}"
+ACTION="${2:---install}"
+case "$THEME" in
+  whitesur|colloid|fluent|orchis|graphite|all) ;;
+  -h|--help|"") echo "Usage: install-modern-theme {whitesur|colloid|fluent|orchis|graphite|all} [--install|--apply]"; exit 0 ;;
+  *) echo "Unknown theme: $THEME" >&2; exit 2 ;;
+esac
+case "$ACTION" in --install|--apply) ;; *) echo "Use --install or --apply" >&2; exit 2 ;; esac
+ROOT="$HOME/.local/src/modern-desktop-themes"
+DEST="$HOME/.local/share/themes"
+mkdir -p "$ROOT" "$DEST"
+declare -A REPOS=(
+  [whitesur]="https://github.com/vinceliuice/WhiteSur-gtk-theme.git"
+  [colloid]="https://github.com/vinceliuice/Colloid-gtk-theme.git"
+  [fluent]="https://github.com/vinceliuice/Fluent-gtk-theme.git"
+  [orchis]="https://github.com/vinceliuice/Orchis-theme.git"
+  [graphite]="https://github.com/vinceliuice/Graphite-gtk-theme.git"
+)
+install_one() {
+  local key="$1" dir="$ROOT/$key" repo="${REPOS[$key]}"
+  if [[ ! -d "$dir/.git" ]]; then git clone --depth=1 "$repo" "$dir"; fi
+  if [[ "$ACTION" == "--install" ]]; then
+    (cd "$dir"; ./install.sh --dest "$DEST" --color dark --size standard)
+  elif [[ ! -d "$DEST/$(case "$key" in whitesur) echo WhiteSur-Dark ;; colloid) echo Colloid-Dark ;; fluent) echo Fluent-Dark ;; orchis) echo Orchis-Dark ;; graphite) echo Graphite-Dark ;; esac)" ]]; then
+    echo "$key is not installed yet; run ./scripts/install-modern-theme $key first." >&2
+    return 1
+  fi
+  case "$key" in
+    whitesur) printf 'WhiteSur-Dark\n' ;;
+    colloid) printf 'Colloid-Dark\n' ;;
+    fluent) printf 'Fluent-Dark\n' ;;
+    orchis) printf 'Orchis-Dark\n' ;;
+    graphite) printf 'Graphite-Dark\n' ;;
+  esac
+}
+if [[ "$THEME" == all ]]; then
+  for key in whitesur colloid fluent orchis graphite; do install_one "$key"; done
+  echo "Installed all five GTK theme families. Choose one with install-modern-theme NAME --apply."
+  exit 0
+fi
+THEME_NAME="$(install_one "$THEME")"
+if [[ "$ACTION" == "--install" ]]; then
+  echo "Installed $THEME_NAME. Applying it now."
+fi
+mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
+cat > "$HOME/.config/gtk-3.0/settings.ini" <<CFG
+[Settings]
+gtk-theme-name=$THEME_NAME
+gtk-icon-theme-name=Papirus-Dark
+gtk-cursor-theme-name=Bibata-Modern-Classic
+CFG
+cat > "$HOME/.config/gtk-4.0/settings.ini" <<CFG
+[Settings]
+gtk-theme-name=$THEME_NAME
+gtk-icon-theme-name=Papirus-Dark
+gtk-cursor-theme-name=Bibata-Modern-Classic
+CFG
+if command -v gsettings >/dev/null; then
+  gsettings set org.gnome.desktop.interface gtk-theme "$THEME_NAME" 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark 2>/dev/null || true
+  gsettings set org.gnome.desktop.interface cursor-theme Bibata-Modern-Classic 2>/dev/null || true
+  if gsettings list-schemas | grep -qx org.gnome.shell.extensions.user-theme; then
+    gsettings set org.gnome.shell.extensions.user-theme name "$THEME_NAME" 2>/dev/null || true
+  fi
+  gsettings set org.cinnamon.desktop.interface gtk-theme "$THEME_NAME" 2>/dev/null || true
+  gsettings set org.mate.interface gtk-theme "$THEME_NAME" 2>/dev/null || true
+fi
+if command -v xfconf-query >/dev/null; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s "$THEME_NAME" -n -t string 2>/dev/null || xfconf-query -c xsettings -p /Net/ThemeName -s "$THEME_NAME" || true
+  xfconf-query -c xsettings -p /Net/IconThemeName -s Papirus-Dark -n -t string 2>/dev/null || true
+  xfconf-query -c xsettings -p /Gtk/CursorThemeName -s Bibata-Modern-Classic -n -t string 2>/dev/null || true
+fi
+echo "Theme preference set to $THEME_NAME. Log out and back in if parts of the desktop do not refresh."

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+THEME="${1:-}"
+case "$THEME" in
+  whitesur|catppuccin|orchis|layan|fluent) ;;
+  -h|--help|"") echo "Usage: install-kde-theme {whitesur|catppuccin|orchis|layan|fluent}"; exit 0 ;;
+  *) echo "Unknown KDE theme: $THEME" >&2; exit 2 ;;
+esac
+if [[ -z "${KDE_FULL_SESSION:-}" && -z "${KDE_SESSION_VERSION:-}" ]]; then
+  echo "Run this from inside a KDE Plasma session." >&2
+  exit 1
+fi
+ROOT="$HOME/.local/src/modern-kde-themes"
+mkdir -p "$ROOT"
+case "$THEME" in
+  whitesur)
+    exec "$(dirname "$0")/install-whitesur-kde"
+    ;;
+  catppuccin)
+    REPO="https://github.com/catppuccin/kde.git"
+    DIR="$ROOT/catppuccin"
+    ;;
+  orchis)
+    REPO="https://github.com/vinceliuice/Orchis-kde.git"
+    DIR="$ROOT/orchis"
+    ;;
+  layan)
+    REPO="https://github.com/vinceliuice/Layan-kde.git"
+    DIR="$ROOT/layan"
+    ;;
+  fluent)
+    REPO="https://github.com/vinceliuice/Fluent-kde.git"
+    DIR="$ROOT/fluent"
+    ;;
+esac
+if [[ ! -d "$DIR/.git" ]]; then git clone --depth=1 "$REPO" "$DIR"; fi
+case "$THEME" in
+  catppuccin) (cd "$DIR"; ./install.sh 1 13 2 auto) ;;
+  *) (cd "$DIR"; ./install.sh) ;;
+esac
+if command -v lookandfeeltool >/dev/null; then
+  case "$THEME" in
+    orchis) pattern='Orchis' ;;
+    layan) pattern='Layan' ;;
+    fluent) pattern='Fluent' ;;
+    catppuccin) pattern='Catppuccin' ;;
+  esac
+  mapfile -t candidates < <(lookandfeeltool -l 2>/dev/null | grep -i "$pattern" || true)
+  if (("${#candidates[@]}" > 0)); then
+    # KDE lists the package ID first; use that ID for the global theme action.
+    theme_id="$(printf '%s\n' "${candidates[0]}" | awk '{print $1}')"
+    lookandfeeltool -a "$theme_id"
+    echo "Applied KDE Global Theme: $theme_id"
+  else
+    echo "Theme assets installed. Select $THEME in System Settings > Colors & Themes > Global Theme."
+  fi
+else
+  echo "Theme assets installed. Select $THEME in System Settings > Colors & Themes > Global Theme."
+fi

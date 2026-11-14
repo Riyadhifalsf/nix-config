@@ -1,14 +1,50 @@
-# Desktop installers
+# NixOS desktop installers
 
-Run these from the NixOS workstation in this repository:
+Each installer selects one desktop-specific NixOS module, matching Home Manager profile, and display manager. The installers do not enable all desktop environments simultaneously.
 
-- `./scripts/install-gnome-profile` — existing customized GNOME profile.
-- `./scripts/switch-to-gnome` — switch back to GNOME after selecting Plasma or Hyprland.
-- `./scripts/install-kde-plasma` — KDE Plasma 6 with SDDM and the WhiteSur KDE, icon, and cursor themes.
-- `./scripts/install-ml4w-hyprland` — Hyprland plus the current ML4W dotfiles.
+## Desktop profiles
 
-Use `--build` to evaluate and build without switching; the previous desktop selection is restored automatically afterward. The default is `--switch`, which asks for confirmation before activation. `--yes` skips that confirmation. Successful switches are tracked so these installers can safely switch between the managed desktop profiles without requiring a manual Git commit.
+- `./scripts/install-gnome-profile` — GNOME + GDM.
+- `./scripts/install-kde-plasma` — KDE Plasma 6 + SDDM + WhiteSur KDE base theme.
+- `./scripts/install-ml4w-hyprland` — Hyprland + SDDM + optional ML4W dotfiles.
+- `./scripts/install-xfce` — XFCE + LightDM.
+- `./scripts/install-cinnamon` — Cinnamon + LightDM.
+- `./scripts/install-mate` — MATE + LightDM.
+- `./scripts/install-budgie` — Budgie + LightDM.
+- `./scripts/install-lxde` — lightweight LXDE session composed from LXSession, LXPanel, PCManFM and Openbox. NixOS 24.11 has no first-party LXDE desktopManager module.
+- `./scripts/install-lxqt` — LXQt + LightDM.
 
-The KDE installer installs the upstream WhiteSur KDE dark theme, matching KDE-branded WhiteSur icons, WhiteSur cursors, Kvantum themes, and prepares Plasma configuration for the next login. Existing WhiteSur assets are backed up under ~/.local/state/whitesur-kde/backups.
+Use `--build` to build without activation; `--switch` activates after confirmation; `--yes` skips confirmation. The profile selector backs up the current host and Home Manager configuration and tracks successful switches. Only one managed desktop profile is selected at a time.
 
-The ML4W installer uses the current Hyprland and Quickshell packages from nixpkgs-unstable, clones the upstream repository to `~/.mydotfiles/com.ml4w.dotfiles`, and backs up conflicting entries from `~/.config` before linking ML4W's configuration. It does not execute ML4W's Arch/Fedora/Ubuntu/openSUSE package-manager scripts.
+## Five modern GTK themes
+
+Run `./scripts/install-modern-theme all` to install all five, or choose one:
+
+| Theme | Style |
+|---|---|
+| `whitesur` | macOS-inspired |
+| `colloid` | Material / rounded |
+| `fluent` | Windows 11-inspired |
+| `orchis` | Material Design |
+| `graphite` | minimal / dark |
+
+Example: `./scripts/install-modern-theme colloid` installs and applies Colloid. Use `./scripts/install-modern-theme colloid --apply` to reapply an already-installed theme. These GTK theme families are shared by GNOME, XFCE, Cinnamon, MATE, Budgie, LXDE, and GTK applications under Hyprland. The installer writes GTK 3/4 preferences, GSettings, and XFCE settings when those tools are available.
+
+## Five KDE Plasma themes
+
+Run one of these inside a Plasma session:
+
+- `./scripts/install-kde-theme whitesur`
+- `./scripts/install-kde-theme catppuccin`
+- `./scripts/install-kde-theme orchis`
+- `./scripts/install-kde-theme layan`
+- `./scripts/install-kde-theme fluent`
+
+Plasma themes are installed in user-level directories. When KDE exposes a matching Global Theme ID, the installer applies it; otherwise it leaves the assets installed and explains where to select the theme in System Settings.
+
+## Notes
+
+- LXDE is a legacy session assembled from upstream components because the pinned NixOS 24.11 release does not expose a native LXDE desktopManager option. LXQt is the maintained Qt alternative.
+- GTK themes do not automatically theme every Qt/KDE widget. Plasma and LXQt need their own Qt/Kvantum settings for a fully consistent appearance.
+- The theme scripts clone upstream projects to `~/.local/src`; review upstream licenses and project changes before installing.
+- Keep the current GNOME profile available until another profile has built and booted successfully.

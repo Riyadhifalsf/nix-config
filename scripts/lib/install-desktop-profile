@@ -4,8 +4,8 @@ set -Eeuo pipefail
 PROFILE="${1:-}"
 shift || true
 case "$PROFILE" in
-  gnome|plasma|hyprland) ;;
-  *) echo "Usage: install-desktop-profile gnome|plasma|hyprland [--build|--switch] [--yes] [--skip-dotfiles]" >&2; exit 2 ;;
+  gnome|plasma|hyprland|xfce|cinnamon|mate|budgie|lxde|lxqt) ;;
+  *) echo "Usage: install-desktop-profile gnome|plasma|hyprland|xfce|cinnamon|mate|budgie|lxde|lxqt [--build|--switch] [--yes] [--skip-dotfiles]" >&2; exit 2 ;;
 esac
 
 MODE=switch
@@ -46,7 +46,7 @@ fi
 
 STATE_DIR="$HOME/.local/state/nix-desktop-installer"
 ACTIVE_MARKER="$STATE_DIR/active-profile"
-OTHER_DIRTY="$(git status --porcelain -- flake.nix modules/desktop home-manager/desktop)"
+OTHER_DIRTY="$(git status --porcelain -- flake.nix modules/desktop home-manager/desktop modules/display-manager)"
 HOST_HM_DIRTY="$(git status --porcelain -- "$HOST_FILE" "$HM_FILE")"
 if [[ -n "$OTHER_DIRTY" ]]; then
   echo "Uncommitted changes in flake/desktop modules. Commit or stash them first." >&2
@@ -81,35 +81,7 @@ restore_profile() {
 }
 trap restore_profile EXIT
 
-python3 - "$PROFILE" "$HOST_FILE" "$HM_FILE" <<'PY'
-from pathlib import Path
-import sys
-profile, host_path, hm_path = sys.argv[1:]
-host, hm = Path(host_path), Path(hm_path)
-s = host.read_text().replace('    # GNOME desktop and GDM login manager\n', '')
-for line in ('    ../../modules/desktop/gnome\n', '    ../../modules/display-manager/gdm.nix\n',
-             '    ../../modules/desktop/plasma\n', '    ../../modules/desktop/hyprland\n',
-             '    ../../modules/display-manager/sddm.nix\n'):
-    s = s.replace(line, '')
-if profile == 'gnome':
-    insertion = '    # GNOME desktop and GDM login manager\n    ../../modules/desktop/gnome\n    ../../modules/display-manager/gdm.nix\n'
-elif profile == 'plasma':
-    insertion = '    # KDE Plasma 6 desktop and SDDM login manager\n    ../../modules/desktop/plasma\n    ../../modules/display-manager/sddm.nix\n'
-else:
-    insertion = '    # Hyprland desktop and SDDM login manager (ML4W dotfiles)\n    ../../modules/desktop/hyprland\n    ../../modules/display-manager/sddm.nix\n'
-marker = '    # Programs\n'
-if marker not in s:
-    raise SystemExit('Could not find Programs import marker in host config.')
-host.write_text(s.replace(marker, insertion + '\n' + marker, 1))
-
-s = hm.read_text()
-for name in ('gnome', 'plasma', 'hyprland'):
-    s = s.replace(f'    ./desktop/{name}\n', '')
-marker = '    ../modules/programs/zsh/zsh.nix\n'
-if marker not in s:
-    raise SystemExit('Could not find Home Manager desktop import marker.')
-hm.write_text(s.replace(marker, marker + f'    ./desktop/{profile}\n', 1))
-PY
+python3 "$ROOT/scripts/lib/select-profile.py" "$PROFILE" "$HOST_FILE" "$HM_FILE"
 
 echo "Selected desktop profile: $PROFILE"
 echo "Backup: $BACKUP"
@@ -125,6 +97,18 @@ case "$PROFILE" in
     nix eval --json ".#nixosConfigurations.babeh.config.services.desktopManager.plasma6.enable" >/dev/null ;;
   hyprland)
     nix eval --json ".#nixosConfigurations.babeh.config.programs.hyprland.enable" >/dev/null ;;
+  xfce)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.xfce.enable" >/dev/null ;;
+  cinnamon)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.cinnamon.enable" >/dev/null ;;
+  mate)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.mate.enable" >/dev/null ;;
+  budgie)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.budgie.enable" >/dev/null ;;
+  lxde)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.session" >/dev/null ;;
+  lxqt)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.lxqt.enable" >/dev/null ;;
 esac
 
 if [[ "$MODE" == build ]]; then

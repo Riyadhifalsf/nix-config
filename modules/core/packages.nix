@@ -8,6 +8,10 @@
     fastfetch
     flatpak
     sassc
+    gtk-engine-murrine
+    gnome-themes-extra
+    papirus-icon-theme
+    bibata-cursors
     glib
     mesa
     mesa-demos
