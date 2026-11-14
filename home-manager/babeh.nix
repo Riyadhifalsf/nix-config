@@ -424,6 +424,34 @@ in
         background-color: #28c840 !important;
         background-image: radial-gradient(circle, #28c840 0%, #28c840 100%) !important;
       }
+      /* Force macOS traffic-light fills after WhiteSur theme rules. */
+      headerbar button.titlebutton.close,
+      headerbar button.titlebutton.close:hover,
+      headerbar button.titlebutton.close:active,
+      headerbar button.titlebutton.close:backdrop,
+      headerbar button.titlebutton.close:backdrop:hover {
+        background: #ff5f57 !important;
+        background-image: none !important;
+        color: #ff5f57 !important;
+      }
+      headerbar button.titlebutton.minimize,
+      headerbar button.titlebutton.minimize:hover,
+      headerbar button.titlebutton.minimize:active,
+      headerbar button.titlebutton.minimize:backdrop,
+      headerbar button.titlebutton.minimize:backdrop:hover {
+        background: #febc2e !important;
+        background-image: none !important;
+        color: #febc2e !important;
+      }
+      headerbar button.titlebutton.maximize,
+      headerbar button.titlebutton.maximize:hover,
+      headerbar button.titlebutton.maximize:active,
+      headerbar button.titlebutton.maximize:backdrop,
+      headerbar button.titlebutton.maximize:backdrop:hover {
+        background: #28c840 !important;
+        background-image: none !important;
+        color: #28c840 !important;
+      }
     '';
 
     # GTK4 / WhiteSur sets 16px button artwork and 16px minimums. Override the
@@ -512,6 +540,49 @@ in
         padding: 0 !important;
         margin: 0 !important;
         opacity: 0 !important;
+      }
+      /* Force GTK4/libadwaita traffic-light colors over WhiteSur artwork. */
+      headerbar windowcontrols button.close,
+      headerbar windowcontrols button.close:hover,
+      headerbar windowcontrols button.close:active,
+      headerbar windowcontrols button.close:backdrop,
+      headerbar windowcontrols button.close:backdrop:hover,
+      windowcontrols button.close,
+      windowcontrols button.close:hover,
+      windowcontrols button.close:active,
+      windowcontrols button.close:backdrop,
+      windowcontrols button.close:backdrop:hover {
+        background: #ff5f57 !important;
+        background-image: none !important;
+        color: #ff5f57 !important;
+      }
+      headerbar windowcontrols button.minimize,
+      headerbar windowcontrols button.minimize:hover,
+      headerbar windowcontrols button.minimize:active,
+      headerbar windowcontrols button.minimize:backdrop,
+      headerbar windowcontrols button.minimize:backdrop:hover,
+      windowcontrols button.minimize,
+      windowcontrols button.minimize:hover,
+      windowcontrols button.minimize:active,
+      windowcontrols button.minimize:backdrop,
+      windowcontrols button.minimize:backdrop:hover {
+        background: #febc2e !important;
+        background-image: none !important;
+        color: #febc2e !important;
+      }
+      headerbar windowcontrols button.maximize,
+      headerbar windowcontrols button.maximize:hover,
+      headerbar windowcontrols button.maximize:active,
+      headerbar windowcontrols button.maximize:backdrop,
+      headerbar windowcontrols button.maximize:backdrop:hover,
+      windowcontrols button.maximize,
+      windowcontrols button.maximize:hover,
+      windowcontrols button.maximize:active,
+      windowcontrols button.maximize:backdrop,
+      windowcontrols button.maximize:backdrop:hover {
+        background: #28c840 !important;
+        background-image: none !important;
+        color: #28c840 !important;
       }
     '';
 
