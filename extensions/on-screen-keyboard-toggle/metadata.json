@@ -1,0 +1,7 @@
+{
+  "uuid": "on-screen-keyboard-toggle@babeh",
+  "name": "On-Screen Keyboard Quick Toggle",
+  "description": "Toggle the GNOME on-screen keyboard from Quick Settings.",
+  "shell-version": ["47"],
+  "version": 1
+}
