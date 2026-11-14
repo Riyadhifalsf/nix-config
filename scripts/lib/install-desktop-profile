@@ -4,8 +4,8 @@ set -Eeuo pipefail
 PROFILE="${1:-}"
 shift || true
 case "$PROFILE" in
-  plasma|hyprland) ;;
-  *) echo "Usage: install-desktop-profile plasma|hyprland [--build|--switch] [--yes] [--skip-dotfiles]" >&2; exit 2 ;;
+  gnome|plasma|hyprland) ;;
+  *) echo "Usage: install-desktop-profile gnome|plasma|hyprland [--build|--switch] [--yes] [--skip-dotfiles]" >&2; exit 2 ;;
 esac
 
 MODE=switch
@@ -44,9 +44,26 @@ if [[ "$PROFILE" == hyprland && "$SKIP_DOTFILES" != true && -e "$HOME/.mydotfile
   exit 1
 fi
 
-if [[ -n "$(git status --porcelain -- "$HOST_FILE" "$HM_FILE" flake.nix modules/desktop home-manager/desktop)" ]]; then
-  echo "Uncommitted changes in desktop/flake files. Commit or stash them first." >&2
+STATE_DIR="$HOME/.local/state/nix-desktop-installer"
+ACTIVE_MARKER="$STATE_DIR/active-profile"
+OTHER_DIRTY="$(git status --porcelain -- flake.nix modules/desktop home-manager/desktop)"
+HOST_HM_DIRTY="$(git status --porcelain -- "$HOST_FILE" "$HM_FILE")"
+if [[ -n "$OTHER_DIRTY" ]]; then
+  echo "Uncommitted changes in flake/desktop modules. Commit or stash them first." >&2
   exit 1
+fi
+if [[ -n "$HOST_HM_DIRTY" ]]; then
+  if [[ ! -f "$ACTIVE_MARKER" ]]; then
+    echo "Uncommitted host/Home Manager changes are not tracked by this installer. Commit, stash, or restore them first." >&2
+    exit 1
+  fi
+  mapfile -t marker_values < "$ACTIVE_MARKER"
+  current_host_hash="$(sha256sum "$HOST_FILE" | awk '{print $1}')"
+  current_hm_hash="$(sha256sum "$HM_FILE" | awk '{print $1}')"
+  if [[ "${marker_values[1]:-}" != "$current_host_hash" || "${marker_values[2]:-}" != "$current_hm_hash" ]]; then
+    echo "Host/Home Manager files have edits beyond the last installer-managed profile. Commit or stash them first." >&2
+    exit 1
+  fi
 fi
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
@@ -74,7 +91,9 @@ for line in ('    ../../modules/desktop/gnome\n', '    ../../modules/display-man
              '    ../../modules/desktop/plasma\n', '    ../../modules/desktop/hyprland\n',
              '    ../../modules/display-manager/sddm.nix\n'):
     s = s.replace(line, '')
-if profile == 'plasma':
+if profile == 'gnome':
+    insertion = '    # GNOME desktop and GDM login manager\n    ../../modules/desktop/gnome\n    ../../modules/display-manager/gdm.nix\n'
+elif profile == 'plasma':
     insertion = '    # KDE Plasma 6 desktop and SDDM login manager\n    ../../modules/desktop/plasma\n    ../../modules/display-manager/sddm.nix\n'
 else:
     insertion = '    # Hyprland desktop and SDDM login manager (ML4W dotfiles)\n    ../../modules/desktop/hyprland\n    ../../modules/display-manager/sddm.nix\n'
@@ -98,11 +117,15 @@ if [[ "$PROFILE" == hyprland ]]; then
   echo "Hyprland and Quickshell will use nixpkgs-unstable for current ML4W compatibility."
 fi
 
-if [[ "$PROFILE" == hyprland ]]; then
-  nix eval --json ".#nixosConfigurations.babeh.config.programs.hyprland.enable" >/dev/null
-else
-  nix eval --json ".#nixosConfigurations.babeh.config.services.desktopManager.plasma6.enable" >/dev/null
-fi
+case "$PROFILE" in
+  gnome)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.desktopManager.gnome.enable" >/dev/null
+    nix eval --json ".#nixosConfigurations.babeh.config.services.xserver.displayManager.gdm.enable" >/dev/null ;;
+  plasma)
+    nix eval --json ".#nixosConfigurations.babeh.config.services.desktopManager.plasma6.enable" >/dev/null ;;
+  hyprland)
+    nix eval --json ".#nixosConfigurations.babeh.config.programs.hyprland.enable" >/dev/null ;;
+esac
 
 if [[ "$MODE" == build ]]; then
   nixos-rebuild build --flake ".#babeh"
@@ -118,6 +141,9 @@ fi
 
 sudo nixos-rebuild switch --flake ".#babeh"
 RESTORE_ON_EXIT=false
+mkdir -p "$STATE_DIR"
+printf '%s\n%s\n%s\n' "$PROFILE" "$(sha256sum "$HOST_FILE" | awk '{print $1}')" "$(sha256sum "$HM_FILE" | awk '{print $1}')" > "$ACTIVE_MARKER.tmp"
+mv "$ACTIVE_MARKER.tmp" "$ACTIVE_MARKER"
 
 if [[ "$PROFILE" == hyprland && "$SKIP_DOTFILES" != true ]]; then
   DOTFILES="$HOME/.mydotfiles/com.ml4w.dotfiles"
