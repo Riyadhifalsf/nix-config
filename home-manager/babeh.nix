@@ -172,6 +172,41 @@ let
   background-color: rgba(255, 255, 255, 0.14) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 8px rgba(255, 255, 255, 0.16) !important;
 }
+
+/* Quick Center split-toggle arrows: match the frosted glass controls.
+   Keep GNOME's native dimensions and rounded outer edge unchanged. */
+.quick-settings .quick-menu-toggle .quick-toggle-arrow {
+  color: rgba(255, 255, 255, 0.92) !important;
+  background-color: rgba(220, 235, 255, 0.085) !important;
+  background-image: none !important;
+  -st-background-effect: blur;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  border-left-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.15),
+    0 0 5px rgba(210, 230, 255, 0.055) !important;
+  transition-duration: 180ms;
+}
+
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:hover,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:focus {
+  color: #ffffff !important;
+  background-color: rgba(225, 240, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.20),
+    0 0 8px rgba(210, 230, 255, 0.12) !important;
+}
+
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:active,
+.quick-settings .quick-menu-toggle .quick-toggle-arrow:checked {
+  color: #ffffff !important;
+  background-color: rgba(225, 240, 255, 0.20) !important;
+  border-color: rgba(255, 255, 255, 0.48) !important;
+  box-shadow:
+    inset 0 1px 3px rgba(255, 255, 255, 0.20),
+    0 0 7px rgba(210, 230, 255, 0.10) !important;
+}
 CSS
       fi
     '';
