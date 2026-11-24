@@ -22,9 +22,9 @@
     ../../modules/services/pipewire.nix
     ../../modules/services/samba-config.nix
 
-    # GNOME desktop and GDM login manager
-    ../../modules/desktop/gnome
-    ../../modules/display-manager/gdm.nix
+    # KDE Plasma 6 desktop and SDDM Astronaut login theme
+    ../../modules/desktop/plasma
+    ../../modules/display-manager/sddm.nix
 
     # Programs
     ../../modules/programs/firefox.nix
