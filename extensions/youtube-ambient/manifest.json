@@ -1,0 +1,9 @@
+{
+  "manifest_version": 2,
+  "name": "YouTube Ambient Desktop Color Bridge",
+  "version": "1.0.0",
+  "description": "Samples the active YouTube tab and sends its dominant color to the local GNOME ambient theme.",
+  "permissions": ["tabs", "<all_urls>", "http://127.0.0.1:8765/*"],
+  "background": { "scripts": ["background.js"], "persistent": true },
+  "browser_specific_settings": { "gecko": { "id": "youtube-ambient-bridge@babeh.local", "strict_min_version": "115.0" } }
+}

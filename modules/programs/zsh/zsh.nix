@@ -38,6 +38,9 @@
     };
 
     initExtra = ''
+      # Hide zsh's default '%' marker when a program prints a line without a newline.
+      PROMPT_EOL_MARK=
+
       # Powerlevel10k prompt.
       source ${pkgs.zsh-powerlevel10k}/share/zsh-powerlevel10k/powerlevel10k.zsh-theme
       source ${./p10k.zsh}

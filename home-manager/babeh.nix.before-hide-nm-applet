@@ -1,0 +1,1245 @@
+{
+  lib,
+  pkgs,
+  ...
+}:
+let
+  bluemanWithTrayPopup = pkgs.blueman.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../patches/blueman-left-click-opens-menu.patch ];
+  });
+in {
+  imports = [
+    ../modules/programs/gpg-agent.nix
+    ../modules/programs/zsh/zsh.nix
+  ];
+
+  # macOS Sequoia Dark appearance, managed declaratively by Home Manager.
+  gtk = {
+    enable = true;
+    theme = {
+      name = "WhiteSur-Dark";
+      package = pkgs.whitesur-gtk-theme;
+    };
+    iconTheme = {
+      name = "WhiteSur-Sequoia";
+      package = pkgs.whitesur-icon-theme;
+    };
+    cursorTheme = {
+      name = "WhiteSur-cursors";
+      package = pkgs.whitesur-cursors;
+      size = 24;
+    };
+    font = {
+      name = "Inter";
+      size = 10;
+    };
+  };
+
+  # Touchégg gestures: declarative trackpad configuration managed by Home Manager.
+  # The NixOS daemon reads this user's config through HOME=/home/babeh.
+  home.file.".config/touchegg/touchegg.conf".text = ''
+    <touchégg>
+      <settings>
+        <property name="animation_delay">120</property>
+        <property name="action_execute_threshold">15</property>
+        <property name="color">auto</property>
+        <property name="borderColor">auto</property>
+      </settings>
+
+      <application name="All">
+        <!-- Three-finger gestures: desktop and Spaces. -->
+        <gesture type="SWIPE" fingers="3" direction="DOWN">
+          <action type="SHOW_DESKTOP"><animate>true</animate></action>
+        </gesture>
+        <gesture type="SWIPE" fingers="3" direction="LEFT">
+          <action type="CHANGE_DESKTOP">
+            <direction>next</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+        <gesture type="SWIPE" fingers="3" direction="RIGHT">
+          <action type="CHANGE_DESKTOP">
+            <direction>previous</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+
+        <!-- Four-finger gestures: Spaces and desktop controls. -->
+        <gesture type="SWIPE" fingers="4" direction="DOWN">
+          <action type="SHOW_DESKTOP"><animate>true</animate></action>
+        </gesture>
+        <gesture type="SWIPE" fingers="4" direction="LEFT">
+          <action type="CHANGE_DESKTOP">
+            <direction>next</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+        <gesture type="SWIPE" fingers="4" direction="RIGHT">
+          <action type="CHANGE_DESKTOP">
+            <direction>previous</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+
+        <!-- Pinch with two fingers controls app zoom. -->
+        <gesture type="PINCH" fingers="2" direction="IN">
+          <action type="SEND_KEYS">
+            <repeat>true</repeat><modifiers>Control_L</modifiers>
+            <keys>KP_Subtract</keys><decreaseKeys>KP_Add</decreaseKeys>
+          </action>
+        </gesture>
+        <gesture type="PINCH" fingers="2" direction="OUT">
+          <action type="SEND_KEYS">
+            <repeat>true</repeat><modifiers>Control_L</modifiers>
+            <keys>KP_Add</keys><decreaseKeys>KP_Subtract</decreaseKeys>
+          </action>
+        </gesture>
+
+        <!-- Four-finger pinch opens the app launcher; spread shows the desktop. -->
+        <gesture type="PINCH" fingers="4" direction="IN">
+          <action type="SEND_KEYS">
+            <repeat>false</repeat>
+            <modifiers>Super_L</modifiers>
+            <keys>R</keys>
+            <on>end</on>
+          </action>
+        </gesture>
+        <gesture type="PINCH" fingers="4" direction="OUT">
+          <action type="SHOW_DESKTOP"><animate>true</animate></action>
+        </gesture>
+      </application>
+    </touchégg>
+  '';
+
+  systemd.user.services.elixiroffice-update-check = {
+    Unit = {
+      Description = "Check GitHub for ElixirOffice updates";
+      After = ["network-online.target"];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.callPackage ../packages/elixiroffice {}}/bin/elixiroffice-update --update";
+    };
+  };
+
+  systemd.user.timers.elixiroffice-update-check = {
+    Unit.Description = "Daily ElixirOffice update check";
+    Timer = {
+      OnCalendar = "daily";
+      Persistent = true;
+      RandomizedDelaySec = "30m";
+    };
+    Install.WantedBy = ["timers.target"];
+  };
+
+  # Start the patched Blueman tray via Home Manager. A left-click on its icon
+  # opens the native device menu instead of launching the separate manager window.
+  home.file.".local/bin/blueman-sequoia-applet" = {
+    executable = true;
+    source = pkgs.writeShellScript "blueman-sequoia-applet" ''
+      export PATH="${bluemanWithTrayPopup}/bin:$PATH"
+      exec ${bluemanWithTrayPopup}/bin/blueman-applet
+    '';
+  };
+  home.file.".config/autostart/blueman.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Blueman Applet (managed by Home Manager)
+    Hidden=true
+  '';
+  home.file.".config/autostart/blueman-sequoia.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Blueman Bluetooth Menu
+    Comment=Open the native Bluetooth device menu from the tray icon
+    Exec=/home/babeh/.local/bin/blueman-sequoia-applet
+    OnlyShowIn=XFCE;
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  # Restore the former GNOME keyboard workflow in XFCE at each graphical login.
+  home.file.".local/bin/apply-xfce-shortcuts" = {
+    executable = true;
+    source = pkgs.writeShellScript "apply-xfce-shortcuts" ''
+      set -eu
+      export GTK_PATH="/run/current-system/sw/lib/gtk-3.0/modules:/home/babeh/.local/lib''${GTK_PATH:+:$GTK_PATH}"
+      export GTK_MODULES="appmenu-gtk-module''${GTK_MODULES:+:$GTK_MODULES}"
+      set_prop() {
+        channel="$1"; path="$2"; type="$3"; value="$4"
+        if xfconf-query -c "$channel" -p "$path" >/dev/null 2>&1; then
+          xfconf-query -c "$channel" -p "$path" --set "$value"
+        else
+          xfconf-query -c "$channel" -p "$path" --create --type "$type" --set "$value"
+        fi
+      }
+
+      # Window controls and workspace navigation.
+      set_prop xfwm4 /general/workspace_count int 5
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>q' string close_window_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>h' string hide_window_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>d' string show_desktop_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>Up' string maximize_window_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>Down' string unmaximize_window_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>Tab' string switch_window_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super><Shift>Tab' string cycle_reverse_windows_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>grave' string cycle_windows_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super><Shift>grave' string cycle_reverse_windows_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>Page_Up' string left_workspace_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super>Page_Down' string right_workspace_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super><Shift>Page_Up' string move_window_prev_workspace_key
+      set_prop xfce4-keyboard-shortcuts '/xfwm4/custom/<Super><Shift>Page_Down' string move_window_next_workspace_key
+
+      # Super+1..9 select workspaces; Super+0 selects workspace 10.
+      for n in 1 2 3 4 5; do
+        set_prop xfce4-keyboard-shortcuts "/xfwm4/custom/<Super>$n" string "workspace_''${n}_key"
+        set_prop xfce4-keyboard-shortcuts "/xfwm4/custom/<Super><Shift>$n" string "move_window_workspace_''${n}_key"
+      done
+      for n in 6 7 8 9 0; do
+        xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Super>$n" -r 2>/dev/null || true
+        xfconf-query -c xfce4-keyboard-shortcuts -p "/xfwm4/custom/<Super><Shift>$n" -r 2>/dev/null || true
+      done
+
+      # macOS Sequoia Dark styling while retaining the NixOS launcher identity.
+      set_prop xsettings /Net/ThemeName string WhiteSur-Dark
+      set_prop xsettings /Net/IconThemeName string WhiteSur-Sequoia
+      # Refresh the custom Sequoia icon overlay so applets immediately see the new SVG aliases.
+      if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -f /home/babeh/.local/share/icons/WhiteSur-Sequoia >/dev/null 2>&1 || true
+      fi
+      set_prop xsettings /Gtk/CursorThemeName string WhiteSur-cursors
+      set_prop xsettings /Gtk/CursorThemeSize int 24
+      set_prop xsettings /Gtk/FontName string "Inter 10"
+      set_prop xfwm4 /general/title_font string "Inter Semi-Bold 10"
+      set_prop xsettings /Gtk/ShellShowsMenubar bool true
+      set_prop xsettings /Gtk/ShellShowsAppmenu bool true
+      set_prop xfwm4 /general/theme string WhiteSur-Dark
+      # Picom owns compositing so translucent GTK popups receive real backdrop blur.
+      set_prop xfwm4 /general/use_compositing bool false
+      set_prop xfwm4 /general/show_dock_shadow bool false
+      set_prop xfwm4 /general/title_alignment string center
+      # macOS traffic-light window controls on the left side.
+      set_prop xfwm4 /general/button_layout string "CHM|"
+      set_prop xfce4-panel /panels/dark-mode bool true
+      # macOS-style menu bar, centered clock, and polished status controls.
+      xfconf-query -c xfce4-panel -p /panels -a -t int -s 1
+      xfconf-query -c xfce4-panel -p /panels/panel-1/position -s 'p=6;x=0;y=0'
+      xfconf-query -c xfce4-panel -p /panels/panel-1/size -s 32
+      xfconf-query -c xfce4-panel -p /panels/panel-1/length -s 100
+      # Use a dedicated opaque Sequoia Glass theme for notification cards.
+      set_prop xfce4-notifyd /theme string Sequoia-Glass
+      # Native XFCE ARGB panel: solid-color mode with a fully transparent RGBA value.
+      set_prop xfce4-panel /panels/panel-1/background-style int 1
+      xfconf-query -c xfce4-panel -p /panels/panel-1/background-rgba -a \
+        -t double -s 0.0 -t double -s 0.0 -t double -s 0.0 -t double -s 0.0
+      set_prop xfce4-panel /plugins/plugin-25 string launcher
+      if xfconf-query -c xfce4-panel -p /plugins/plugin-25/items >/dev/null 2>&1; then
+        xfconf-query -c xfce4-panel -p /plugins/plugin-25/items -a -t string -s quick-center.desktop
+      else
+        xfconf-query -c xfce4-panel -p /plugins/plugin-25/items -n -a -t string -s quick-center.desktop
+      fi
+      # Render the percentage as a separate item immediately to the LEFT of the battery glyph.
+      set_prop xfce4-panel /plugins/plugin-32 string genmon
+      set_prop xfce4-panel /plugins/plugin-32/command string /home/babeh/.local/bin/battery-percent
+      set_prop xfce4-panel /plugins/plugin-32/enable-single-row bool true
+      set_prop xfce4-panel /plugins/plugin-32/font string "Inter Display 10"
+      set_prop xfce4-panel /plugins/plugin-32/text string Battery
+      set_prop xfce4-panel /plugins/plugin-32/update-period int 10000
+      set_prop xfce4-panel /plugins/plugin-32/use-label bool false
+      # Battery glyph is a clickable Genmon item that opens Quick Center's power page.
+      set_prop xfce4-panel /plugins/plugin-30 string genmon
+      set_prop xfce4-panel /plugins/plugin-30/command string /home/babeh/.local/bin/battery-panel-icon
+      set_prop xfce4-panel /plugins/plugin-30/enable-single-row bool true
+      set_prop xfce4-panel /plugins/plugin-30/update-period int 10000
+      set_prop xfce4-panel /plugins/plugin-30/use-label bool false
+      # Keep Telegram in the tray and expose four clickable status icons.
+      # Each icon opens its matching page inside the custom GTK Control Center.
+      xfconf-query -c xfce4-panel -p /plugins/plugin-28/known-items -a -t string -s TelegramDesktop
+      xfconf-query -c xfce4-panel -p /plugins/plugin-28/known-legacy-items -r -R 2>/dev/null || true
+      # Four clickable status icons open their matching Quick Center pages.
+      set_prop xfce4-panel /plugins/plugin-34 string genmon
+      set_prop xfce4-panel /plugins/plugin-34/command string "/home/babeh/.local/bin/quick-center-panel-icon bluetooth"
+      set_prop xfce4-panel /plugins/plugin-34/enable-single-row bool true
+      set_prop xfce4-panel /plugins/plugin-34/update-period int 60000
+      set_prop xfce4-panel /plugins/plugin-34/use-label bool false
+      set_prop xfce4-panel /plugins/plugin-35 string genmon
+      set_prop xfce4-panel /plugins/plugin-35/command string "/home/babeh/.local/bin/quick-center-panel-icon sound"
+      set_prop xfce4-panel /plugins/plugin-35/enable-single-row bool true
+      set_prop xfce4-panel /plugins/plugin-35/update-period int 60000
+      set_prop xfce4-panel /plugins/plugin-35/use-label bool false
+      set_prop xfce4-panel /plugins/plugin-36 string genmon
+      set_prop xfce4-panel /plugins/plugin-36/command string "/home/babeh/.local/bin/quick-center-panel-icon notifications"
+      set_prop xfce4-panel /plugins/plugin-36/enable-single-row bool true
+      set_prop xfce4-panel /plugins/plugin-36/update-period int 60000
+      set_prop xfce4-panel /plugins/plugin-36/use-label bool false
+      xfconf-query -c xfce4-panel -p /panels/panel-1/plugin-ids -a \
+        -t int -s 1 -t int -s 27 -t int -s 3 -t int -s 28 \
+        -t int -s 34 -t int -s 35 -t int -s 36 \
+        -t int -s 32 -t int -s 30 -t int -s 25 -t int -s 12
+      # Remove the old Mission Control launcher definition; the status bar keeps only Quick Center.
+      xfconf-query -c xfce4-panel -p /plugins/plugin-26 -r -R 2>/dev/null || true
+      # Keep date/time on one line as the final item at the right edge.
+      set_prop xfce4-panel /plugins/plugin-12/mode int 2
+      set_prop xfce4-panel /plugins/plugin-12/digital-format string '%a %d %b %H:%M'
+      set_prop xfce4-panel /plugins/plugin-12/digital-time-format string '%a %d %b %H:%M'
+      set_prop xfce4-panel /plugins/plugin-12/digital-time-font string 'Inter SemiBold 12'
+      set_prop xfce4-panel /plugins/plugin-3/expand bool true
+      # Retain the unused spacer definition, but don't insert it into the panel layout.
+      set_prop xfce4-panel /plugins/plugin-23/expand bool false
+      set_prop xfce4-panel /plugins/plugin-23/style int 0
+      # Keep Plank's launcher row curated and visually balanced.
+      mkdir -p /home/babeh/.config/plank/dock1/launchers
+      for item in firefox thunar xfce4-terminal code spotify obsidian telegram discord keepassxc; do
+        case "$item" in
+          firefox) desktop="/run/current-system/sw/share/applications/firefox.desktop" ;;
+          thunar) desktop="/run/current-system/sw/share/applications/thunar.desktop" ;;
+          xfce4-terminal) desktop="/run/current-system/sw/share/applications/xfce4-terminal.desktop" ;;
+          code) desktop="/etc/profiles/per-user/babeh/share/applications/code.desktop" ;;
+          spotify) desktop="/etc/profiles/per-user/babeh/share/applications/spotify.desktop" ;;
+          obsidian) desktop="/etc/profiles/per-user/babeh/share/applications/obsidian.desktop" ;;
+          telegram) desktop="/etc/profiles/per-user/babeh/share/applications/org.telegram.desktop.desktop" ;;
+          discord) desktop="/etc/profiles/per-user/babeh/share/applications/discord.desktop" ;;
+          keepassxc) desktop="/etc/profiles/per-user/babeh/share/applications/org.keepassxc.KeePassXC.desktop" ;;
+        esac
+        if [ -f "$desktop" ]; then
+          printf '[PlankDockItemPreferences]\nLauncher=file://%s\n' "$desktop" > "/home/babeh/.config/plank/dock1/launchers/$item.dockitem"
+        fi
+      done
+      dconf write /net/launchpad/plank/docks/dock1/dock-items "['firefox.dockitem', 'thunar.dockitem', 'xfce4-terminal.dockitem', 'code.dockitem', 'spotify.dockitem', 'obsidian.dockitem', 'telegram.dockitem', 'discord.dockitem', 'keepassxc.dockitem']"
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ theme 'WhiteSur'
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ icon-size 52
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ show-dock-item false
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ pinned-only false
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ hide-mode 'auto'
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ zoom-enabled true
+      GSETTINGS_SCHEMA_DIR="${pkgs.plank}/share/gsettings-schemas/plank-0.11.89/glib-2.0/schemas" gsettings set net.launchpad.plank.dock.settings:/net/launchpad/plank/docks/dock1/ zoom-percent 135
+      # Kali's XFCE-style application launcher: native Whisker Menu.
+      set_prop xfce4-panel /plugins/plugin-1 string whiskermenu
+      # Global menu applet and right-side status indicators.
+      set_prop xfce4-panel /plugins/plugin-27 string appmenu-xfce
+      set_prop xfce4-panel /plugins/plugin-28 string systray
+      set_prop xfce4-panel /plugins/plugin-28/size-max int 18
+      # Keep only Telegram in the tray; network and Bluetooth live in Quick Center.
+      xfconf-query -c xfce4-panel -p /plugins/plugin-28/known-items -a -t string -s TelegramDesktop
+      xfconf-query -c xfce4-panel -p /plugins/plugin-28/known-legacy-items -r -R 2>/dev/null || true
+      set_prop xfce4-panel /plugins/plugin-29 string pulseaudio
+      set_prop xfce4-panel /plugins/plugin-30 string genmon
+      set_prop xfce4-panel /plugins/plugin-31 string notification-plugin
+      # Compact icon-only controls on the right; consistent panel sizing.
+      set_prop xfce4-panel /plugins/plugin-25/show-label bool false
+      # Restore the previous NixOS-branded wallpaper on every XFCE workspace.
+      for ws in $(seq 0 9); do
+        set_prop xfce4-desktop "/backdrop/screen0/monitoreDP-1/workspace''${ws}/last-image" string "/home/babeh/.local/share/backgrounds/nixos-glass.svg"
+        set_prop xfce4-desktop "/backdrop/screen0/monitoreDP-1/workspace''${ws}/image-style" int 5
+      done
+      set_prop xfce4-keyboard-shortcuts '/commands/custom/<Super>r' string 'xfce4-appfinder -c'
+      if xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>w' >/dev/null 2>&1; then
+        xfconf-query -c xfce4-keyboard-shortcuts -p '/commands/custom/<Super>w' -r
+      fi
+
+      # Application shortcuts.
+      set_prop xfce4-keyboard-shortcuts '/commands/custom/<Super>b' string 'firefox'
+      set_prop xfce4-keyboard-shortcuts '/commands/custom/<Super>e' string 'thunar'
+      set_prop xfce4-keyboard-shortcuts '/commands/custom/<Super>Return' string 'exo-open --launch TerminalEmulator'
+      set_prop xfce4-keyboard-shortcuts '/commands/custom/<Super>i' string 'xfce4-settings-manager'
+      # Print takes a full-screen PNG, saves it and places the image on the clipboard.
+      set_prop xfce4-keyboard-shortcuts '/commands/custom/Print' string '/home/babeh/.local/bin/take-screenshot'
+
+
+      # Keep the display awake on AC and battery; disable blanking and DPMS.
+      set_prop xfce4-power-manager /blank-on-ac int 0
+      set_prop xfce4-power-manager /blank-on-battery int 0
+      set_prop xfce4-power-manager /dpms-enabled bool false
+      set_prop xfce4-power-manager /dpms-on-ac-off int 0
+      set_prop xfce4-power-manager /dpms-on-ac-sleep int 0
+      set_prop xfce4-power-manager /dpms-on-battery-off int 0
+      set_prop xfce4-power-manager /dpms-on-battery-sleep int 0
+      set_prop xfce4-power-manager /inactivity-on-ac int 0
+      set_prop xfce4-power-manager /inactivity-on-battery int 0
+      if command -v xfce4-screensaver-command >/dev/null 2>&1; then
+        xfce4-screensaver-command --exit >/dev/null 2>&1 || true
+      fi
+      if command -v xset >/dev/null 2>&1; then
+        xset s off
+        xset s noblank
+        xset -dpms
+      fi
+
+      # Recreate the panel after all XFConf values are in place.
+      xfce4-panel --restart
+    '';
+  };
+
+  home.file.".config/autostart/apply-xfce-shortcuts.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Apply migrated keyboard shortcuts
+    Comment=Restore the former GNOME keybindings in XFCE
+    Exec=/home/babeh/.local/bin/apply-xfce-shortcuts
+    OnlyShowIn=XFCE;
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  # Sequoia frosted glass compositor: blur every translucent panel/menu/popover.
+  home.file.".config/picom/picom.conf".text = ''
+    backend = "glx";
+    vsync = true;
+    corner-radius = 14;
+    rounded-corners-exclude = [
+      "class_g = 'Xfdesktop'",
+      "window_type = 'desktop'",
+    ];
+    shadow = true;
+    shadow-radius = 18;
+    shadow-opacity = 0.24;
+    shadow-offset-x = -7;
+    shadow-offset-y = -7;
+    fading = true;
+    fade-in-step = 0.04;
+    fade-out-step = 0.04;
+    inactive-opacity = 0.97;
+    frame-opacity = 1.0;
+    use-damage = true;
+    detect-rounded-corners = true;
+    detect-client-opacity = true;
+    blur-method = "dual_kawase";
+    blur-strength = 8;
+    blur-background = true;
+    blur-background-frame = true;
+    blur-background-fixed = true;
+    blur-background-exclude = [
+      "window_type = 'desktop'",
+      "class_g = 'Xfdesktop'",
+    ];
+    wintypes = {
+      dock = { blur-background = false; opacity = 1.0; shadow = true; };
+      popup_menu = { blur-background = true; shadow = true; };
+      dropdown_menu = { blur-background = true; shadow = true; };
+      tooltip = { blur-background = true; shadow = true; };
+      notification = { blur-background = true; shadow = true; };
+      utility = { blur-background = true; shadow = true; };
+    };
+  '';
+
+  home.file.".config/autostart/picom.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Picom Sequoia Glass Compositor
+    Comment=Translucency, backdrop blur, rounded corners and shadows
+    Exec=${pkgs.picom}/bin/picom --config /home/babeh/.config/picom/picom.conf
+    OnlyShowIn=XFCE;
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  home.file.".local/bin/take-screenshot" = {
+    executable = true;
+    source = pkgs.writeShellScript "take-screenshot" ''
+      set -eu
+      dir="$HOME/Pictures/Screenshots"
+      mkdir -p "$dir"
+      file="$dir/Screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
+      ${pkgs.xfce.xfce4-screenshooter}/bin/xfce4-screenshooter --fullscreen --clipboard --save "$file"
+      if [ -s "$file" ]; then
+        # Play a camera-shutter sound and confirm the saved screenshot.
+        ${pkgs.pipewire}/bin/pw-play ${pkgs.sound-theme-freedesktop}/share/sounds/freedesktop/stereo/camera-shutter.oga >/dev/null 2>&1 &
+        # Clicking the notification itself or its button opens the exact PNG in Ristretto.
+        (
+          action="$(${pkgs.libnotify}/bin/notify-send --app-name=Screenshots --icon=org.xfce.ristretto --expire-time=3000 \
+            --action=default='Buka gambar' --action=open='Lihat gambar' \
+            "Screenshot tersimpan" "$(basename "$file") — klik untuk membuka di Ristretto")"
+          case "$action" in
+            default|open)
+              ${pkgs.xfce.ristretto}/bin/ristretto "$file" >/dev/null 2>&1 &
+              ;;
+          esac
+        ) >/dev/null 2>&1 &
+      fi
+    '';
+  };
+
+  home.file.".themes/Sequoia-Glass/xfce-notify-4.0/gtk.css".text = ''
+    #XfceNotifyWindow {
+      color: #ffffff;
+      background-color: #292c33;
+      background-image: linear-gradient(to bottom, #3a3e48, #292c33);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+    #XfceNotifyWindow:hover {
+      background-color: #2d3038;
+      background-image: linear-gradient(to bottom, #414651, #2d3038);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    #XfceNotifyWindow label,
+    #XfceNotifyWindow image {
+      color: #ffffff;
+    }
+    #XfceNotifyWindow label#summary {
+      font-weight: Bold;
+    }
+    #XfceNotifyWindow button {
+      color: #ffffff;
+      background-color: #41454f;
+      background-image: none;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 12px;
+      padding: 7px 13px;
+      box-shadow: none;
+    }
+    #XfceNotifyWindow button:hover {
+      background-color: #555b66;
+      color: #ffffff;
+    }
+    #XfceNotifyWindow progressbar {
+      border-radius: 5px;
+    }
+  '';
+
+  # Give the user hicolor overlay a real theme index so GTK prefers the
+  # custom white battery SVGs over the packaged colored PNG/SVG variants.
+  home.file.".local/share/icons/hicolor/index.theme".source = "${pkgs.hicolor-icon-theme}/share/icons/hicolor/index.theme";
+
+  # Small overlay theme inherits every WhiteSur icon but overrides battery states in white.
+  home.file.".local/share/icons/WhiteSur-Sequoia/index.theme".text = ''
+    [Icon Theme]
+    Name=WhiteSur-Sequoia
+    Comment=WhiteSur Dark with monochrome white battery indicators
+    Inherits=WhiteSur-dark,hicolor,breeze
+    Directories=status/24,apps/scalable
+
+    [status/24]
+    Size=24
+    Context=Status
+    Type=Fixed
+
+    [apps/scalable]
+    Size=48
+    Context=Applications
+    Type=Scalable
+    MinSize=16
+    MaxSize=256
+  '';
+
+  # Monochrome battery states, matching the white Sequoia top-bar icon set.
+  home.file = {
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-full.svg".source = ../assets/icons/battery/xfce4-battery-full.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-full-charging.svg".source = ../assets/icons/battery/xfce4-battery-full-charging.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-ok.svg".source = ../assets/icons/battery/xfce4-battery-ok.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-ok-charging.svg".source = ../assets/icons/battery/xfce4-battery-ok-charging.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-low.svg".source = ../assets/icons/battery/xfce4-battery-low.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-low-charging.svg".source = ../assets/icons/battery/xfce4-battery-low-charging.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-critical.svg".source = ../assets/icons/battery/xfce4-battery-critical.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-critical-charging.svg".source = ../assets/icons/battery/xfce4-battery-critical-charging.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-missing.svg".source = ../assets/icons/battery/xfce4-battery-missing.svg;
+    ".local/share/icons/hicolor/scalable/apps/xfce4-battery-missing-charging.svg".source = ../assets/icons/battery/xfce4-battery-missing-charging.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-full.svg".source = ../assets/icons/battery/xfce4-battery-full.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-full-charging.svg".source = ../assets/icons/battery/xfce4-battery-full-charging.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-ok.svg".source = ../assets/icons/battery/xfce4-battery-ok.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-ok-charging.svg".source = ../assets/icons/battery/xfce4-battery-ok-charging.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-low.svg".source = ../assets/icons/battery/xfce4-battery-low.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-low-charging.svg".source = ../assets/icons/battery/xfce4-battery-low-charging.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-critical.svg".source = ../assets/icons/battery/xfce4-battery-critical.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-critical-charging.svg".source = ../assets/icons/battery/xfce4-battery-critical-charging.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-missing.svg".source = ../assets/icons/battery/xfce4-battery-missing.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-missing-charging.svg".source = ../assets/icons/battery/xfce4-battery-missing-charging.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/telegram-panel.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/telegram-panel.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/telegram-attention-panel.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/telegram-attention-panel.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/telegram-mute-panel.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/telegram-mute-panel.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-symbolic.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-symbolic.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-attention-symbolic.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-attention-symbolic.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-mute-symbolic.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-mute-symbolic.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/blueman-active.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/blueman-disabled.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/blueman-active-symbolic.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-active.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-disabled.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-symbolic.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-high-symbolic.svg".source = ../assets/icons/macos/speaker-high.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-medium-symbolic.svg".source = ../assets/icons/macos/speaker-medium.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-low-symbolic.svg".source = ../assets/icons/macos/speaker-low.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-muted-symbolic.svg".source = ../assets/icons/macos/speaker-muted.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-new-symbolic.svg".source = ../assets/icons/macos/bell.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-symbolic.svg".source = ../assets/icons/macos/bell.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-disabled-symbolic.svg".source = ../assets/icons/macos/bell-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-disabled-new-symbolic.svg".source = ../assets/icons/macos/bell-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-new-disabled-symbolic.svg".source = ../assets/icons/macos/bell-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/network-wireless-symbolic.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/network-wireless.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100-symbolic.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100-secure-symbolic.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75-symbolic.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75-secure-symbolic.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50-symbolic.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50-secure-symbolic.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25-symbolic.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25-secure-symbolic.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00-symbolic.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00-secure-symbolic.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-no-connection-symbolic.svg".source = ../assets/icons/macos/wifi.svg;
+    # AppIndicator icon names used by NetworkManager and Blueman (non-symbolic names).
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/blueman.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/blueman-tray.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/bluetooth-disabled-symbolic.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/bluetooth-disconnected-symbolic.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100-secure.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75-secure.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50-secure.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25-secure.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00-secure.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-no-connection.svg".source = ../assets/icons/macos/wifi.svg;
+  };
+
+  # Genmon renders the battery percentage as a separate item before the battery glyph.
+  home.file.".local/bin/battery-percent" = {
+    executable = true;
+    source = pkgs.writeShellScript "battery-percent" ''
+      shopt -s nullglob
+      for capacity in /sys/class/power_supply/BAT*/capacity; do
+        if [[ -r "$capacity" ]]; then
+          value=$(<"$capacity")
+          if [[ "$value" =~ ^[0-9]{1,3}$ ]]; then
+            printf '<txt>%s%%</txt><tool>Battery charge: %s%%</tool>\n' "$value" "$value"
+            exit 0
+          fi
+        fi
+      done
+      printf '<txt>--%%</txt><tool>Battery status unavailable</tool>\n'
+    '';
+  };
+
+  # Clickable macOS-style battery glyph opens the power page in Quick Center.
+  home.file.".local/bin/battery-panel-icon" = {
+    executable = true;
+    source = pkgs.writeShellScript "battery-panel-icon" ''
+      shopt -s nullglob
+      for capacity_file in /sys/class/power_supply/BAT*/capacity; do
+        [[ -r "$capacity_file" ]] || continue
+        capacity=$(<"$capacity_file")
+        [[ "$capacity" =~ ^[0-9]{1,3}$ ]] || continue
+        base="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/xfce4-battery-"
+        status_file="''${capacity_file%capacity}status"
+        status=""
+        [[ -r "$status_file" ]] && status=$(<"$status_file")
+        if [[ "$status" == "Charging" || "$status" == "Full" ]]; then
+          suffix="-charging"
+        else
+          suffix=""
+        fi
+        if (( capacity >= 80 )); then level="full"
+        elif (( capacity >= 35 )); then level="ok"
+        elif (( capacity >= 10 )); then level="low"
+        else level="critical"
+        fi
+        image="$base$level$suffix.svg"
+        printf '<img>%s</img><click>/home/babeh/.local/bin/quick-center power</click><tool>Baterai %s%% · %s</tool>\n' "$image" "$capacity" "''${status:-Status tidak diketahui}"
+        exit 0
+      done
+      printf '<txt>--</txt><tool>Status baterai tidak tersedia</tool>\n'
+    '';
+  };
+
+  # Keep the battery glyph and charge percentage visible in the XFCE top bar.
+  # hide_when_full=0 prevents the plugin hiding both when AC is connected at 100%.
+  home.file.".config/xfce4/panel/battery-30.rc".text = ''
+    display_label=false
+    display_icon=true
+    display_power=false
+    display_percentage=false
+    display_bar=false
+    display_time=false
+    tooltip_display_percentage=true
+    tooltip_display_time=false
+    low_percentage=10
+    critical_percentage=5
+    action_on_low=1
+    action_on_critical=1
+    hide_when_full=0
+    colorA=rgba(255,255,255,1)
+    colorH=rgba(255,255,255,1)
+    colorL=rgba(255,255,255,1)
+    colorC=rgba(255,255,255,1)
+    command_on_low=
+    command_on_critical=
+  '';
+
+  home.file.".config/gtk-3.0/gtk.css".text = ''
+    /* Sequoia menu bar: native XFCE panel and every plugin state are fully clear. */
+    #XfcePanelWindow,
+    #XfcePanelWindow.background,
+    window#XfcePanelWindow,
+    .xfce4-panel.background,
+    .xfce4-panel.background * {
+      background-color: transparent;
+      background-image: none;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    #XfcePanelWindow {
+      border: none;
+      color: #f5f5f7;
+    }
+    #XfcePanelWindow button,
+    #XfcePanelWindow menubar,
+    #XfcePanelWindow .plugin,
+    #XfcePanelWindow .tasklist {
+      color: #f5f5f7;
+    }
+    #XfcePanelWindow button,
+    #XfcePanelWindow > widget {
+      padding-left: 6px;
+      padding-right: 6px;
+      min-height: 26px;
+    }
+    /* Keep the Sequoia menu bar visually stable when Control Center is clicked. */
+    #XfcePanelWindow button:hover,
+    #XfcePanelWindow button:active,
+    #XfcePanelWindow button:checked,
+    #XfcePanelWindow button:focus,
+    .xfce4-panel.background button:hover,
+    .xfce4-panel.background button:active,
+    .xfce4-panel.background button:checked,
+    .xfce4-panel.background button:focus {
+      background-color: transparent;
+      background-image: none;
+      border-color: transparent;
+      box-shadow: none;
+    }
+    #XfcePanelWindow label {
+      color: #f5f5f7;
+      font-family: Inter;
+    }
+
+    /* Monochrome macOS-like menu bar: all panel glyphs stay clean white. */
+    #XfcePanelWindow image,
+    #XfcePanelWindow image:disabled,
+    #XfcePanelWindow image:hover {
+      color: #ffffff;
+    }
+    /* Battery percentage is a standalone Genmon label placed before the battery icon. */
+    #XfcePanelWindow .genmon_label,
+    #XfcePanelWindow label.genmon_label {
+      color: #ffffff;
+      font-family: Inter;
+      font-size: 10pt;
+      font-weight: 600;
+      padding-left: 5px;
+      padding-right: 3px;
+    }
+    /* Keep the two macOS-style panel controls crisp and evenly sized. */
+    #clock-button {
+      padding-left: 9px;
+      padding-right: 12px;
+    }
+    #XfcePanelWindow label,
+    #clock-button label {
+      color: #ffffff;
+    }
+    /* Clock: slightly larger and semibold while keeping the panel slim. */
+    #clock-button label {
+      font-family: Inter;
+      font-size: 12pt;
+      font-weight: 600;
+    }
+
+    /* Solid macOS Sequoia glass for native GTK menus from NetworkManager,
+       Blueman, PulseAudio and the XFCE notification plugin. */
+    menu,
+    .menu,
+    GtkMenu,
+    GtkMenu.menu,
+    menu.background,
+    .menu.background,
+    .context-menu,
+    window.popup,
+    window.background.popup,
+    .csd menu,
+    .csd popover,
+    popover,
+    popover.background,
+    #XfcePanelWindow popover,
+    #XfcePanelWindow menu {
+      color: #ffffff;
+      background-color: rgba(24, 30, 40, 0.42);
+      background-image: linear-gradient(to bottom, rgba(255,255,255,0.10), rgba(24,30,40,0.34));
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
+      padding: 7px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.48);
+    }
+    menu > contents,
+    .menu > contents,
+    popover > contents,
+    menu box,
+    popover box {
+      color: #ffffff;
+      background-color: transparent;
+      background-image: none;
+    }
+    menuitem,
+    .menuitem,
+    GtkMenuItem,
+    modelbutton,
+    popover modelbutton {
+      color: #f7f8fa;
+      background-color: transparent;
+      background-image: none;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+    menuitem:hover,
+    menuitem:selected,
+    .menuitem:hover,
+    GtkMenuItem:hover,
+    GtkMenuItem:selected,
+    modelbutton:hover,
+    modelbutton:active,
+    popover modelbutton:hover,
+    popover modelbutton:active {
+      color: #ffffff;
+      background-color: #454c58;
+      background-image: linear-gradient(to bottom, #515966, #3c424d);
+      border-color: rgba(255, 255, 255, 0.13);
+      border-radius: 10px;
+    }
+    menu separator,
+    popover separator {
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+    menu label,
+    menu image,
+    popover label,
+    popover image {
+      color: #ffffff;
+    }
+
+    /* Notification cards use the same near-opaque glass material. */
+    #XfceNotifyWindow,
+    #XfceNotifyWindow.background {
+      color: #ffffff;
+      background-color: #292c33;
+      background-image: linear-gradient(to bottom, #383b44, #292c33);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+    #XfceNotifyWindow label {
+      color: #ffffff;
+    }
+    #XfceNotifyWindow button {
+      color: #ffffff;
+      background-color: #41454f;
+      background-image: none;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+    }
+    #XfceNotifyWindow button:hover,
+    #XfceNotifyWindow button:active {
+      background-color: #555b66;
+    }
+  '';
+
+  # Explicitly expose the complete WhiteSur icon and cursor themes to GTK, XFCE and Plank.
+  home.file.".local/share/icons/WhiteSur".source = "${pkgs.whitesur-icon-theme}/share/icons/WhiteSur";
+  home.file.".local/share/icons/WhiteSur-dark".source = "${pkgs.whitesur-icon-theme}/share/icons/WhiteSur-dark";
+  home.file.".local/share/icons/WhiteSur-light".source = "${pkgs.whitesur-icon-theme}/share/icons/WhiteSur-light";
+  home.file.".local/share/icons/WhiteSur-cursors".source = "${pkgs.whitesur-cursors}/share/icons/WhiteSur-cursors";
+  home.file.".local/share/plank/themes/WhiteSur/dock.theme".source = ../assets/plank-themes/WhiteSur/dock.theme;
+
+  dconf.settings."net/launchpad/plank/docks/dock1" = {
+    hide-mode = "auto";
+    position = "bottom";
+    offset = 0;
+    alignment = "center";
+    dock-items = [
+      "firefox.dockitem"
+      "thunar.dockitem"
+      "xfce4-terminal.dockitem"
+      "code.dockitem"
+      "spotify.dockitem"
+      "obsidian.dockitem"
+      "telegram.dockitem"
+      "discord.dockitem"
+      "keepassxc.dockitem"
+    ];
+  };
+
+  home.file.".local/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg".source = ../assets/icons/nix-snowflake-white.svg;
+  home.file.".local/share/icons/hicolor/scalable/apps/quick-center.svg".source = ../assets/icons/quick-center.svg;
+
+  home.file.".local/bin/quick-center-panel-icon" = {
+    executable = true;
+    source = pkgs.writeShellScript "quick-center-panel-icon" ''
+      case "''${1:-}" in
+        wifi)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/network-wireless-symbolic.svg"
+          page="wifi"
+          label="Wi-Fi"
+          ;;
+        bluetooth)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-active.svg"
+          page="bluetooth"
+          label="Bluetooth"
+          ;;
+        sound)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-high-symbolic.svg"
+          page="sound"
+          label="Speaker"
+          ;;
+        notifications)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/notification-symbolic.svg"
+          page="notifications"
+          label="Notifikasi"
+          ;;
+        *) exit 0 ;;
+      esac
+      printf '<img>%s</img><click>/home/babeh/.local/bin/quick-center %s</click><tool>%s</tool>\n' "$image" "$page" "$label"
+    '';
+  };
+
+  # Custom GTK Quick Center: clean icon tiles, no search or filter UI.
+  home.file.".local/bin/quick-center" = {
+    executable = true;
+    source = pkgs.writeShellScript "quick-center" ''
+      runtime="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+      pidfile="$runtime/quick-center.pid"
+      last_toggle="$runtime/quick-center-last-toggle-ms"
+      requested_page="''${1:-}"
+      now_ms=$(date +%s%3N)
+      if [ -s "$pidfile" ]; then
+        old_pid=$(cat "$pidfile" 2>/dev/null || true)
+        if [[ "$old_pid" =~ ^[0-9]+$ ]] && kill -0 "$old_pid" 2>/dev/null; then
+          if [ -n "$requested_page" ]; then
+            # A status icon selects a specific Control Center page.
+            kill -USR1 "$old_pid" 2>/dev/null || true
+            for _ in {1..20}; do
+              kill -0 "$old_pid" 2>/dev/null || break
+              sleep 0.05
+            done
+            kill -0 "$old_pid" 2>/dev/null && kill -TERM "$old_pid" 2>/dev/null || true
+            rm -f "$pidfile"
+          else
+            # Clicking the main launcher again closes the existing popup.
+            kill -USR1 "$old_pid" 2>/dev/null || true
+            printf '%s\n' "$now_ms" > "$last_toggle"
+            exit 0
+          fi
+        else
+          rm -f "$pidfile"
+        fi
+      fi
+      # Debounce only the main launcher's double-click; status icons must always select their page.
+      if [ -z "$requested_page" ] && [ -s "$last_toggle" ]; then
+        last_ms=$(cat "$last_toggle" 2>/dev/null || echo 0)
+        if [[ "$last_ms" =~ ^[0-9]+$ ]] && (( now_ms - last_ms <= 500 )); then
+          rm -f "$last_toggle"
+          exit 0
+        fi
+        rm -f "$last_toggle"
+      fi
+      echo "$$" > "$pidfile"
+      export QUICK_CENTER_PIDFILE="$pidfile"
+      export XWININFO="${pkgs.xorg.xwininfo}/bin/xwininfo"
+      export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:${pkgs.gtk3}/lib/girepository-1.0:${pkgs.pango.out}/lib/girepository-1.0:${pkgs.harfbuzz}/lib/girepository-1.0:${pkgs.at-spi2-core}/lib/girepository-1.0:${pkgs.gdk-pixbuf}/lib/girepository-1.0:${pkgs.cairo}/lib/girepository-1.0''${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}"
+      export LD_LIBRARY_PATH="${pkgs.xorg.libX11}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      exec ${pkgs.python3.withPackages (ps: [ps.pygobject3])}/bin/python ${../scripts/quick-center.py} "$@"
+    '';
+  };
+
+  home.file.".config/xfce4/panel/whiskermenu-1.rc".text = ''
+    favorites=xfce4-terminal.desktop,thunar.desktop,firefox.desktop,code.desktop,xfce4-settings-manager.desktop
+    recent=
+    button-icon=nix-snowflake-white
+    button-single-row=false
+    show-button-title=false
+    show-button-icon=true
+    launcher-show-name=true
+    launcher-show-description=false
+    launcher-show-tooltip=true
+    item-icon-size=2
+    hover-switch-category=true
+    category-show-name=true
+    category-icon-size=1
+    load-hierarchy=true
+    view-as-icons=false
+    default-category=0
+    recent-items-max=10
+    favorites-in-recent=true
+    position-search-alternate=true
+    position-commands-alternate=false
+    position-categories-alternate=true
+    stay-on-focus-out=false
+    confirm-session-command=true
+    menu-width=605
+    menu-height=480
+    menu-opacity=100
+    command-settings=xfce4-settings-manager
+    show-command-settings=true
+    command-lockscreen=xflock4
+    show-command-lockscreen=false
+    command-switchuser=dm-tool switch-to-greeter
+    show-command-switchuser=false
+    command-logout=xfce4-session-logout
+    show-command-logout=true
+    command-restart=xfce4-session-logout --reboot --fast
+    show-command-restart=false
+    command-shutdown=xfce4-session-logout --halt --fast
+    show-command-shutdown=false
+  '';
+
+  home.file.".local/share/applications/quick-center.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Quick Center
+    Comment=Quick access to network, Bluetooth, sound, display and power settings
+    Exec=/home/babeh/.local/bin/quick-center
+    Icon=quick-center
+    Terminal=false
+    Categories=Settings;
+  '';
+
+  # Double-clicking any status icon dismisses its corresponding topbar popover.
+  home.file.".local/bin/xfce-topbar-toggle" = {
+    executable = true;
+    source = pkgs.writeShellScript "xfce-topbar-toggle" ''
+      export XWININFO="${pkgs.xorg.xwininfo}/bin/xwininfo"
+      export LD_LIBRARY_PATH="${pkgs.xorg.libX11}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      exec ${pkgs.python3}/bin/python ${../scripts/xfce-topbar-toggle.py}
+    '';
+  };
+  home.file.".config/autostart/xfce-topbar-toggle.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=XFCE Status Icon Double-Click Toggle
+    Comment=Double-click status icons to close their popovers
+    Exec=/home/babeh/.local/bin/xfce-topbar-toggle
+    OnlyShowIn=XFCE;
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  home.file.".config/autostart/plank.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Plank Dock
+    Comment=Modern application dock
+    Exec=${pkgs.plank}/bin/plank
+    OnlyShowIn=XFCE;
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  home.stateVersion = "24.11";
+
+  # Make Firefox the default browser for web links and HTML documents.
+  xdg.mimeApps = {
+    enable = true;
+    associations.added = {
+      # Preserve the Telegram URL handlers from the existing user mimeapps.list.
+      "x-scheme-handler/tg" = ["org.telegram.desktop.desktop"];
+      "x-scheme-handler/tonsite" = ["org.telegram.desktop.desktop"];
+    };
+    defaultApplications = {
+      "text/html" = ["firefox.desktop"];
+      "application/xhtml+xml" = ["firefox.desktop"];
+      "application/xml" = ["firefox.desktop"];
+      "x-scheme-handler/http" = ["firefox.desktop"];
+      "x-scheme-handler/https" = ["firefox.desktop"];
+      # Use Xfce Ristretto as the default image viewer.
+      "image/avif" = ["org.xfce.ristretto.desktop"];
+      "image/bmp" = ["org.xfce.ristretto.desktop"];
+      "image/gif" = ["org.xfce.ristretto.desktop"];
+      "image/heic" = ["org.xfce.ristretto.desktop"];
+      "image/jpeg" = ["org.xfce.ristretto.desktop"];
+      "image/png" = ["org.xfce.ristretto.desktop"];
+      "image/svg+xml" = ["org.xfce.ristretto.desktop"];
+      "image/tiff" = ["org.xfce.ristretto.desktop"];
+      "image/webp" = ["org.xfce.ristretto.desktop"];
+    };
+  };
+  home.username = "babeh";
+  home.homeDirectory = "/home/babeh";
+
+  # DEsk: balanced graphics settings for the laptop's dual-core Intel UHD system.
+  xdg.configFile."desk/shell.conf".text = ''
+    graphics = medium
+    motion = normal
+    language = en
+    scale = auto
+    clock = 24h
+    desk_wood = walnut
+    desk_stain = dark
+    desk_mat = navy
+    camera_bounce = low
+    weather = no
+    natural_scrolling = yes
+  '';
+
+  # NixOS-branded wallpaper restored as the active XFCE background.
+  home.file.".local/share/backgrounds/macos-sequoia-dark.jpg".source = ../assets/wallpapers/macos-sequoia-dark.jpg;
+
+  # Keep the Sequoia image installed as an optional wallpaper.
+  home.file.".local/share/backgrounds/nixos-glass.svg".source = ../assets/wallpapers/nixos-glass.svg;
+
+  # Declarative OpenCode configuration and shared coding rules.
+  xdg.configFile."opencode/AI-Rules.md".source = ./opencode/AI-Rules.md;
+  xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
+    "$schema" = "https://opencode.ai/config.json";
+    default_agent = "build";
+    instructions = ["~/.config/opencode/AI-Rules.md"];
+    # OpenCode itself is managed by Nix; prevent self-updates from bypassing Nix.
+    update = "disable";
+    formatter = true;
+    snapshots = true;
+    experimental.todo = true;
+    watcher.ignore = [
+      "**/.git/**"
+      "**/node_modules/**"
+      "**/.dart_tool/**"
+      "**/build/**"
+      "**/dist/**"
+      "**/target/**"
+      "**/.venv/**"
+    ];
+    tool_output = {
+      max_lines = 1500;
+      max_bytes = 51200;
+    };
+    commands.review = {
+      description = "Review current changes for bugs, security issues, and missing tests";
+      template = "Review the current git diff and relevant surrounding code. Do not edit files. Prioritize correctness, security, regressions, and missing tests. Report findings by severity with file and line references.";
+    };
+    commands.test = {
+      description = "Identify and run the most relevant safe tests";
+      template = "Inspect the project instructions and package scripts first. Identify the smallest relevant test or validation command, explain it briefly, then run it. Do not install dependencies or modify project files unless necessary and approved.";
+    };
+  };
+
+  # Single Quick Settings controller for the existing Desktop Commander remote.
+  home.file.".local/bin/start-desktop-commander-remote" = {
+    source = ../scripts/start-desktop-commander-remote;
+    executable = true;
+  };
+
+  # Start a managed instance only when no external Desktop Commander connector
+  # is already running; the launcher checks this before starting the service.
+  systemd.user.services.desktop-commander = {
+    Unit = {
+      Description = "Desktop Commander Remote MCP";
+      After = ["network-online.target"];
+    };
+    Service = {
+      Type = "simple";
+      Environment = "PATH=/usr/local/bin:/run/wrappers/bin:/home/babeh/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/babeh/bin:/run/current-system/sw/bin";
+      ExecStart = "/usr/local/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
+  systemd.user.services.bamfdaemon = {
+    Unit = {
+      Description = "BAMF application matcher for Plank running indicators";
+      PartOf = ["graphical-session.target"];
+    };
+    Service = {
+      Type = "dbus";
+      BusName = "org.ayatana.bamf";
+      ExecStart = "${pkgs.bamf}/libexec/bamf/bamfdaemon";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = ["graphical-session.target"];
+  };
+
+  home.packages = with pkgs; [
+    bluemanWithTrayPopup
+    bamf
+    sound-theme-freedesktop
+    libnotify
+    # macOS Sequoia theme stack (GTK, XFWM, icons, cursor and font).
+    whitesur-gtk-theme
+    whitesur-icon-theme
+    whitesur-cursors
+    inter
+    rofi
+    gtk3
+    arc-theme
+    papirus-icon-theme
+    bibata-cursors
+    plank
+    (callPackage ../packages/elixiroffice {})
+    # Daily applications
+    keepassxc
+    bitwarden-desktop
+    vscode
+    spotify
+    discord
+    obsidian
+    telegram-desktop
+    neovim
+    arduino-ide
+    planify
+    codeblocksFull
+    distrobox
+    tree
+    lutris
+    wine
+    unrar
+
+    # Fast, user-friendly terminal utilities.
+    eza
+    bat
+    fd
+    ripgrep
+    tealdeer
+
+    # Python
+    python3
+    python3Packages.pip
+    python3Packages.pytest
+    python3Packages.python-lsp-server
+
+    # Go
+    go
+    gopls
+
+    # Node.js (current LTS from the unstable overlay; includes npm and npx)
+    pkgs.unstable.nodejs
+
+    # Rust
+    rustc
+    cargo
+    rust-analyzer
+
+    # C / C++
+    gcc
+    llvmPackages_18.clang-unwrapped
+    gnumake
+    cmake
+    ninja
+    gdb
+    lldb
+    pkg-config
+
+    # Nix development
+    nil
+    nixd
+    alejandra
+
+    # General development utilities and databases
+    direnv
+    just
+    jq
+    sqlite
+    postgresql_16
+
+    # Zsh
+    zsh
+    zsh-powerlevel10k
+  ];
+}

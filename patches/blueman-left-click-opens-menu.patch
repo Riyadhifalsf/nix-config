@@ -1,0 +1,42 @@
+--- a/blueman/main/indicators/GtkStatusIcon.py
++++ b/blueman/main/indicators/GtkStatusIcon.py
+@@ -61,7 +61,7 @@
+         self.indicator = Gtk.StatusIcon(icon_name=icon_name)
+         self.indicator.set_title('blueman')
+         self.indicator.connect('popup-menu', self.on_popup_menu)
+-        self.indicator.connect('activate', lambda _status_icon: tray.activate_status_icon())
++        self.indicator.connect('activate', self.on_activate)
+         self._tooltip_title = ""
+         self._tooltip_text = ""
+         self._menu: Optional[Gtk.Menu] = None
+@@ -70,6 +70,11 @@
+         if self._menu:
+             self._menu.popup_at_pointer(None)
+ 
++    def on_activate(self, _status_icon: Gtk.StatusIcon) -> None:
++        # Left-click opens the native Bluetooth device menu, not Blueman Manager.
++        if self._menu:
++            self._menu.popup_at_pointer(None)
++
+     def set_icon(self, icon_name: str) -> None:
+         self.indicator.props.icon_name = icon_name
+ 
+--- a/blueman/main/indicators/StatusNotifierItem.py
++++ b/blueman/main/indicators/StatusNotifierItem.py
+@@ -98,13 +98,14 @@
+     Category = "Hardware"
+     Id = "blueman"
+     Title = "blueman"
+-    ItemIsMenu = False
++    # Tell the StatusNotifier host to open the device menu on left-click.
++    ItemIsMenu = True
+ 
+     def __init__(self, tray: BluemanTray, icon_name: str) -> None:
+         super().__init__(None, "org.kde.StatusNotifierItem", "/org/blueman/sni", Gio.BusType.SESSION,
+                          {"Category": "s", "Id": "s", "IconName": "s", "Status": "s", "Title": "s",
+                           "ToolTip": "(sa(iiay)ss)", "Menu": "o", "ItemIsMenu": "b"})
+-        self.add_method("Activate", ("i", "i"), "", lambda x, y: tray.activate_status_icon())
++        self.add_method("Activate", ("i", "i"), "", lambda _x, _y: None)
+ 
+         self.menu = MenuService(tray.activate_menu_item)
+ 

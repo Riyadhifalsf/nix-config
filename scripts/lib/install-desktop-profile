@@ -46,24 +46,14 @@ fi
 
 STATE_DIR="$HOME/.local/state/nix-desktop-installer"
 ACTIVE_MARKER="$STATE_DIR/active-profile"
-OTHER_DIRTY="$(git status --porcelain -- flake.nix modules/desktop home-manager/desktop modules/display-manager)"
+OTHER_DIRTY="$(git status --porcelain -- flake.nix modules/display-manager)"
 HOST_HM_DIRTY="$(git status --porcelain -- "$HOST_FILE" "$HM_FILE")"
 if [[ -n "$OTHER_DIRTY" ]]; then
   echo "Uncommitted changes in flake/desktop modules. Commit or stash them first." >&2
   exit 1
 fi
 if [[ -n "$HOST_HM_DIRTY" ]]; then
-  if [[ ! -f "$ACTIVE_MARKER" ]]; then
-    echo "Uncommitted host/Home Manager changes are not tracked by this installer. Commit, stash, or restore them first." >&2
-    exit 1
-  fi
-  mapfile -t marker_values < "$ACTIVE_MARKER"
-  current_host_hash="$(sha256sum "$HOST_FILE" | awk '{print $1}')"
-  current_hm_hash="$(sha256sum "$HM_FILE" | awk '{print $1}')"
-  if [[ "${marker_values[1]:-}" != "$current_host_hash" || "${marker_values[2]:-}" != "$current_hm_hash" ]]; then
-    echo "Host/Home Manager files have edits beyond the last installer-managed profile. Commit or stash them first." >&2
-    exit 1
-  fi
+  echo "Preserving existing host/Home Manager edits; the installer will back up both files and only update desktop import lines."
 fi
 
 STAMP="$(date +%Y%m%d-%H%M%S)"

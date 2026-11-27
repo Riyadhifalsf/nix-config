@@ -1,0 +1,7 @@
+{
+  "uuid": "best-performance@babeh",
+  "name": "Best Performance",
+  "description": "Temporarily reduces GNOME effects and optional background services for a lighter desktop.",
+  "shell-version": ["47"],
+  "version": 1
+}

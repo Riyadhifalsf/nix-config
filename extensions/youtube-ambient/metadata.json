@@ -1,0 +1,7 @@
+{
+  "uuid": "youtube-ambient@babeh",
+  "name": "YouTube Ambient Desktop",
+  "description": "Follow the dominant color of the active YouTube video on the GNOME panel and dock.",
+  "shell-version": ["47"],
+  "version": 1
+}

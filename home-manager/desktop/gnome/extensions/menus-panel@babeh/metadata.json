@@ -2,6 +2,8 @@
   "uuid": "menus-panel@babeh",
   "name": "Menus",
   "description": "A text-only Menus launcher on the GNOME top bar, immediately left of Quick Settings.",
-  "shell-version": ["47"],
-  "version": 2
+  "shell-version": [
+    "47"
+  ],
+  "version": 3
 }

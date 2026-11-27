@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+STATE_DIR="$HOME/.local/state/babeh-performance-mode"
+STATE_FILE="$STATE_DIR/state"
+BACKUP_DIR="$STATE_DIR/backups"
+MODE="${1:-status}"
+
+# Keep Menus and the remote-control helper alive. Everything else in this
+# extension set is optional and can be restored when the mode is turned off.
+KEEP_EXTENSIONS=(
+  "menus-panel@babeh"
+  "desktop-commander-toggle@babeh"
+)
+
+# Optional user services only. Core session, networking, audio, power,
+# portals, removable-disk handling and Desktop Commander are deliberately kept.
+OPTIONAL_SERVICES=(
+  "localsearch-3.service"
+  "evolution-addressbook-factory.service"
+  "evolution-calendar-factory.service"
+  "evolution-source-registry.service"
+  "obex.service"
+  "gvfs-afc-volume-monitor.service"
+  "gvfs-gphoto2-volume-monitor.service"
+  "gvfs-mtp-volume-monitor.service"
+  "gvfs-goa-volume-monitor.service"
+  "gvfs-metadata.service"
+  "org.gnome.SettingsDaemon.Sharing.service"
+  "org.gnome.SettingsDaemon.Smartcard.service"
+  "org.gnome.SettingsDaemon.Wacom.service"
+  "org.gnome.SettingsDaemon.PrintNotifications.service"
+)
+
+contains() {
+  local item="$1"; shift
+  local candidate
+  for candidate in "$@"; do [[ "$candidate" == "$item" ]] && return 0; done
+  return 1
+}
+
+case "$MODE" in
+  status)
+    if [[ -f "$STATE_FILE" ]]; then
+      echo active
+    else
+      echo inactive
+    fi
+    ;;
+  start)
+    if [[ -f "$STATE_FILE" ]]; then echo active; exit 0; fi
+    mkdir -p "$STATE_DIR" "$BACKUP_DIR"
+    chmod 700 "$STATE_DIR" "$BACKUP_DIR"
+    stamp="$(date +%Y%m%d-%H%M%S)"
+    cp -a "$0" "$BACKUP_DIR/babeh-performance-mode-$stamp.sh" 2>/dev/null || true
+
+    animations="$(gsettings get org.gnome.desktop.interface enable-animations 2>/dev/null || echo true)"
+    power="$(powerprofilesctl get 2>/dev/null || echo balanced)"
+    enabled_extensions="$(gnome-extensions list --enabled 2>/dev/null || true)"
+    running_services=()
+    for service in "${OPTIONAL_SERVICES[@]}"; do
+      if systemctl --user is-active --quiet "$service" 2>/dev/null; then
+        running_services+=("$service")
+      fi
+    done
+
+    {
+      printf '%s\n' "$animations"
+      printf '%s\n' "$power"
+      printf '%s\n' "$enabled_extensions"
+      printf '%s\n' "${running_services[*]:-}"
+    } > "$STATE_FILE"
+    chmod 600 "$STATE_FILE"
+
+    # Disable animations and nonessential visual extensions to reduce shell work.
+    gsettings set org.gnome.desktop.interface enable-animations false 2>/dev/null || true
+    while IFS= read -r extension; do
+      [[ -z "$extension" ]] && continue
+      if ! contains "$extension" "${KEEP_EXTENSIONS[@]}"; then
+        gnome-extensions disable "$extension" 2>/dev/null || true
+      fi
+    done <<< "$enabled_extensions"
+
+    # Stop optional background/indexing services only when they were running.
+    for service in "${running_services[@]}"; do
+      systemctl --user stop "$service" 2>/dev/null || true
+    done
+
+    # Gaming mode prioritizes CPU responsiveness; thermal limits remain enforced by firmware.
+    powerprofilesctl set performance 2>/dev/null || true
+    echo active
+    ;;
+  stop)
+    if [[ ! -f "$STATE_FILE" ]]; then echo inactive; exit 0; fi
+    mapfile -t saved < "$STATE_FILE"
+    animations="${saved[0]:-true}"
+    power="${saved[1]:-balanced}"
+    extensions_text="${saved[2]:-}"
+    services_text="${saved[3]:-}"
+
+    gsettings set org.gnome.desktop.interface enable-animations "$animations" 2>/dev/null || true
+
+    # Re-enable exactly the extensions that were enabled before this mode.
+    while IFS= read -r extension; do
+      [[ -z "$extension" ]] && continue
+      gnome-extensions enable "$extension" 2>/dev/null || true
+    done <<< "$extensions_text"
+
+    # Restore only optional services that were running before activation.
+    for service in $services_text; do
+      systemctl --user start "$service" 2>/dev/null || true
+    done
+
+    powerprofilesctl set "$power" 2>/dev/null || true
+    rm -f "$STATE_FILE"
+    echo inactive
+    ;;
+  *)
+    echo "Usage: $0 {start|stop|status}" >&2
+    exit 2
+    ;;
+esac

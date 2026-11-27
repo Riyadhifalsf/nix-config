@@ -1,0 +1,563 @@
+{
+  lib,
+  pkgs,
+  ...
+}:
+let
+  bluemanWithTrayPopup = pkgs.blueman.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../patches/blueman-left-click-opens-menu.patch ];
+  });
+in {
+  imports = [
+    ../modules/programs/gpg-agent.nix
+    ../modules/programs/zsh/zsh.nix
+  ];
+
+  # macOS Sequoia Dark appearance, managed declaratively by Home Manager.
+  gtk = {
+    enable = true;
+    theme = {
+      name = "WhiteSur-Dark";
+      package = pkgs.whitesur-gtk-theme;
+    };
+    iconTheme = {
+      name = "WhiteSur-Sequoia";
+      package = pkgs.whitesur-icon-theme;
+    };
+    cursorTheme = {
+      name = "Bibata-Modern-Classic";
+      package = pkgs.bibata-cursors;
+      size = 24;
+    };
+    font = {
+      name = "Inter";
+      size = 10;
+    };
+  };
+
+  # Touchégg gestures: declarative trackpad configuration managed by Home Manager.
+  # The NixOS daemon reads this user's config through HOME=/home/babeh.
+  home.file.".config/touchegg/touchegg.conf".text = ''
+    <touchégg>
+      <settings>
+        <property name="animation_delay">120</property>
+        <property name="action_execute_threshold">15</property>
+        <property name="color">auto</property>
+        <property name="borderColor">auto</property>
+      </settings>
+
+      <application name="All">
+        <!-- Three-finger gestures: desktop and Spaces. -->
+        <gesture type="SWIPE" fingers="3" direction="DOWN">
+          <action type="SHOW_DESKTOP"><animate>true</animate></action>
+        </gesture>
+        <gesture type="SWIPE" fingers="3" direction="LEFT">
+          <action type="CHANGE_DESKTOP">
+            <direction>next</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+        <gesture type="SWIPE" fingers="3" direction="RIGHT">
+          <action type="CHANGE_DESKTOP">
+            <direction>previous</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+
+        <!-- Four-finger gestures: Spaces and desktop controls. -->
+        <gesture type="SWIPE" fingers="4" direction="DOWN">
+          <action type="SHOW_DESKTOP"><animate>true</animate></action>
+        </gesture>
+        <gesture type="SWIPE" fingers="4" direction="LEFT">
+          <action type="CHANGE_DESKTOP">
+            <direction>next</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+        <gesture type="SWIPE" fingers="4" direction="RIGHT">
+          <action type="CHANGE_DESKTOP">
+            <direction>previous</direction><cyclic>false</cyclic>
+            <animate>true</animate><animationPosition>auto</animationPosition>
+          </action>
+        </gesture>
+
+        <!-- Pinch with two fingers controls app zoom. -->
+        <gesture type="PINCH" fingers="2" direction="IN">
+          <action type="SEND_KEYS">
+            <repeat>true</repeat><modifiers>Control_L</modifiers>
+            <keys>KP_Subtract</keys><decreaseKeys>KP_Add</decreaseKeys>
+          </action>
+        </gesture>
+        <gesture type="PINCH" fingers="2" direction="OUT">
+          <action type="SEND_KEYS">
+            <repeat>true</repeat><modifiers>Control_L</modifiers>
+            <keys>KP_Add</keys><decreaseKeys>KP_Subtract</decreaseKeys>
+          </action>
+        </gesture>
+
+        <!-- Four-finger pinch opens the app launcher; spread shows the desktop. -->
+        <gesture type="PINCH" fingers="4" direction="IN">
+          <action type="SEND_KEYS">
+            <repeat>false</repeat>
+            <modifiers>Super_L</modifiers>
+            <keys>R</keys>
+            <on>end</on>
+          </action>
+        </gesture>
+        <gesture type="PINCH" fingers="4" direction="OUT">
+          <action type="SHOW_DESKTOP"><animate>true</animate></action>
+        </gesture>
+      </application>
+    </touchégg>
+  '';
+
+  systemd.user.services.elixiroffice-update-check = {
+    Unit = {
+      Description = "Check GitHub for ElixirOffice updates";
+      After = ["network-online.target"];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${pkgs.callPackage ../packages/elixiroffice {}}/bin/elixiroffice-update --update";
+    };
+  };
+
+  systemd.user.timers.elixiroffice-update-check = {
+    Unit.Description = "Daily ElixirOffice update check";
+    Timer = {
+      OnCalendar = "daily";
+      Persistent = true;
+      RandomizedDelaySec = "30m";
+    };
+    Install.WantedBy = ["timers.target"];
+  };
+
+  # Start the patched Blueman tray via Home Manager. A left-click on its icon
+  # opens the native device menu instead of launching the separate manager window.
+  home.file.".local/bin/blueman-sequoia-applet" = {
+    executable = true;
+    source = pkgs.writeShellScript "blueman-sequoia-applet" ''
+      export PATH="${bluemanWithTrayPopup}/bin:$PATH"
+      exec ${bluemanWithTrayPopup}/bin/blueman-applet
+    '';
+  };
+  home.file.".config/autostart/blueman.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Blueman Applet (managed by Home Manager)
+    Hidden=true
+  '';
+  # Hide the NetworkManager tray applet; network connectivity remains active.
+  home.file.".config/autostart/nm-applet.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=NetworkManager Applet
+    Hidden=true
+  '';
+  home.file.".config/autostart/blueman-sequoia.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Blueman Bluetooth Menu
+    Comment=Open the native Bluetooth device menu from the tray icon
+    Exec=/home/babeh/.local/bin/blueman-sequoia-applet
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  # Give the user hicolor overlay a real theme index so GTK prefers the
+  # custom white battery SVGs over the packaged colored PNG/SVG variants.
+  home.file.".local/share/icons/hicolor/index.theme".source = "${pkgs.hicolor-icon-theme}/share/icons/hicolor/index.theme";
+
+  # Small overlay theme inherits every WhiteSur icon but overrides battery states in white.
+  home.file.".local/share/icons/WhiteSur-Sequoia/index.theme".text = ''
+    [Icon Theme]
+    Name=WhiteSur-Sequoia
+    Comment=WhiteSur Dark with monochrome white battery indicators
+    Inherits=WhiteSur-dark,hicolor,breeze
+    Directories=status/24,apps/scalable
+
+    [status/24]
+    Size=24
+    Context=Status
+    Type=Fixed
+
+    [apps/scalable]
+    Size=48
+    Context=Applications
+    Type=Scalable
+    MinSize=16
+    MaxSize=256
+  '';
+
+  # Monochrome battery states, matching the white Sequoia top-bar icon set.
+  home.file = {
+    ".local/share/icons/WhiteSur-Sequoia/status/24/telegram-panel.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/telegram-panel.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/telegram-attention-panel.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/telegram-attention-panel.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/telegram-mute-panel.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/telegram-mute-panel.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-symbolic.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-symbolic.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-attention-symbolic.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-attention-symbolic.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-mute-symbolic.svg".source = ../assets/icons/WhiteSur-Sequoia/status/24/org.telegram.desktop-mute-symbolic.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/blueman-active.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/blueman-disabled.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/blueman-active-symbolic.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-active.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-disabled.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-symbolic.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-high-symbolic.svg".source = ../assets/icons/macos/speaker-high.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-medium-symbolic.svg".source = ../assets/icons/macos/speaker-medium.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-low-symbolic.svg".source = ../assets/icons/macos/speaker-low.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-muted-symbolic.svg".source = ../assets/icons/macos/speaker-muted.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-new-symbolic.svg".source = ../assets/icons/macos/bell.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-symbolic.svg".source = ../assets/icons/macos/bell.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-disabled-symbolic.svg".source = ../assets/icons/macos/bell-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-disabled-new-symbolic.svg".source = ../assets/icons/macos/bell-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/notification-new-disabled-symbolic.svg".source = ../assets/icons/macos/bell-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/network-wireless-symbolic.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/status/24/network-wireless.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100-symbolic.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100-secure-symbolic.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75-symbolic.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75-secure-symbolic.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50-symbolic.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50-secure-symbolic.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25-symbolic.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25-secure-symbolic.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00-symbolic.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00-secure-symbolic.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-no-connection-symbolic.svg".source = ../assets/icons/macos/wifi.svg;
+    # AppIndicator icon names used by NetworkManager and Blueman (non-symbolic names).
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/blueman.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/blueman-tray.svg".source = ../assets/icons/macos/bluetooth.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/bluetooth-disabled-symbolic.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/bluetooth-disconnected-symbolic.svg".source = ../assets/icons/macos/bluetooth-disabled.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-100-secure.svg".source = ../assets/icons/macos/wifi-100.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-75-secure.svg".source = ../assets/icons/macos/wifi-75.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-50-secure.svg".source = ../assets/icons/macos/wifi-50.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-25-secure.svg".source = ../assets/icons/macos/wifi-25.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-signal-00-secure.svg".source = ../assets/icons/macos/wifi-00.svg;
+    ".local/share/icons/WhiteSur-Sequoia/apps/scalable/nm-no-connection.svg".source = ../assets/icons/macos/wifi.svg;
+  };
+
+  # Explicitly expose the complete WhiteSur icon and cursor themes to GTK and KDE.
+  home.file.".local/share/icons/WhiteSur".source = "${pkgs.whitesur-icon-theme}/share/icons/WhiteSur";
+  home.file.".local/share/icons/WhiteSur-dark".source = "${pkgs.whitesur-icon-theme}/share/icons/WhiteSur-dark";
+  home.file.".local/share/icons/WhiteSur-light".source = "${pkgs.whitesur-icon-theme}/share/icons/WhiteSur-light";
+  home.file.".local/share/icons/WhiteSur-cursors".source = "${pkgs.whitesur-cursors}/share/icons/WhiteSur-cursors";
+  home.file.".local/share/icons/hicolor/scalable/apps/nix-snowflake-white.svg".source = ../assets/icons/nix-snowflake-white.svg;
+  home.file.".local/share/icons/hicolor/scalable/apps/quick-center.svg".source = ../assets/icons/quick-center.svg;
+
+  home.file.".local/bin/quick-center-panel-icon-spaced" = {
+    executable = true;
+    source = pkgs.writeShellScript "quick-center-panel-icon-spaced" ''
+      case "''${1:-}" in
+        wifi)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/network-wireless-symbolic.svg"
+          page="wifi"; label="Wi-Fi"
+          ;;
+        bluetooth)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-active.svg"
+          page="bluetooth"; label="Bluetooth"
+          ;;
+        sound)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-high-symbolic.svg"
+          page="sound"; label="Speaker"
+          ;;
+        notifications)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/notification-symbolic.svg"
+          page="notifications"; label="Notifikasi"
+          ;;
+        *) exit 0 ;;
+      esac
+      # Native macOS menu-bar glyphs have no divider lines; spacing is CSS-driven
+      # so every status item keeps exactly the same optical rhythm.
+      printf '<img>%s</img><click>/home/babeh/.local/bin/quick-center %s</click><tool>%s</tool>\n' "$image" "$page" "$label"
+    '';
+  };
+
+  home.file.".local/bin/quick-center-panel-icon" = {
+    executable = true;
+    source = pkgs.writeShellScript "quick-center-panel-icon" ''
+      case "''${1:-}" in
+        wifi)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/network-wireless-symbolic.svg"
+          page="wifi"
+          label="Wi-Fi"
+          ;;
+        bluetooth)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/bluetooth-active.svg"
+          page="bluetooth"
+          label="Bluetooth"
+          ;;
+        sound)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/audio-volume-high-symbolic.svg"
+          page="sound"
+          label="Speaker"
+          ;;
+        notifications)
+          image="/home/babeh/.local/share/icons/WhiteSur-Sequoia/status/24/notification-symbolic.svg"
+          page="notifications"
+          label="Notifikasi"
+          ;;
+        *) exit 0 ;;
+      esac
+      printf '&#160;&#160;<img>%s</img>&#160;&#160;<click>/home/babeh/.local/bin/quick-center %s</click><tool>%s</tool>\n' "$image" "$page" "$label"
+    '';
+  };
+
+  # Custom GTK Quick Center: clean icon tiles, no search or filter UI.
+  home.file.".local/bin/quick-center" = {
+    executable = true;
+    source = pkgs.writeShellScript "quick-center" ''
+      runtime="''${XDG_RUNTIME_DIR:-/run/user/$UID}"
+      pidfile="$runtime/quick-center.pid"
+      last_toggle="$runtime/quick-center-last-toggle-ms"
+      requested_page="''${1:-}"
+      now_ms=$(date +%s%3N)
+      if [ -s "$pidfile" ]; then
+        old_pid=$(cat "$pidfile" 2>/dev/null || true)
+        if [[ "$old_pid" =~ ^[0-9]+$ ]] && kill -0 "$old_pid" 2>/dev/null; then
+          if [ -n "$requested_page" ]; then
+            # A status icon selects a specific Control Center page.
+            kill -USR1 "$old_pid" 2>/dev/null || true
+            for _ in {1..20}; do
+              kill -0 "$old_pid" 2>/dev/null || break
+              sleep 0.05
+            done
+            kill -0 "$old_pid" 2>/dev/null && kill -TERM "$old_pid" 2>/dev/null || true
+            rm -f "$pidfile"
+          else
+            # Clicking the main launcher again closes the existing popup.
+            kill -USR1 "$old_pid" 2>/dev/null || true
+            printf '%s\n' "$now_ms" > "$last_toggle"
+            exit 0
+          fi
+        else
+          rm -f "$pidfile"
+        fi
+      fi
+      # Debounce only the main launcher's double-click; status icons must always select their page.
+      if [ -z "$requested_page" ] && [ -s "$last_toggle" ]; then
+        last_ms=$(cat "$last_toggle" 2>/dev/null || echo 0)
+        if [[ "$last_ms" =~ ^[0-9]+$ ]] && (( now_ms - last_ms <= 500 )); then
+          rm -f "$last_toggle"
+          exit 0
+        fi
+        rm -f "$last_toggle"
+      fi
+      echo "$$" > "$pidfile"
+      export QUICK_CENTER_PIDFILE="$pidfile"
+      export XWININFO="${pkgs.xorg.xwininfo}/bin/xwininfo"
+      export GI_TYPELIB_PATH="${pkgs.glib.out}/lib/girepository-1.0:${pkgs.gtk3}/lib/girepository-1.0:${pkgs.pango.out}/lib/girepository-1.0:${pkgs.harfbuzz}/lib/girepository-1.0:${pkgs.at-spi2-core}/lib/girepository-1.0:${pkgs.gdk-pixbuf}/lib/girepository-1.0:${pkgs.cairo}/lib/girepository-1.0''${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}"
+      export LD_LIBRARY_PATH="${pkgs.xorg.libX11}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+      exec ${pkgs.python3.withPackages (ps: [ps.pygobject3])}/bin/python ${../scripts/quick-center.py} "$@"
+    '';
+  };
+
+  home.file.".local/share/applications/quick-center.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Quick Center
+    Comment=Quick access to network, Bluetooth, sound, display and power settings
+    Exec=/home/babeh/.local/bin/quick-center
+    Icon=quick-center
+    Terminal=false
+    Categories=Settings;
+  '';
+
+  home.stateVersion = "24.11";
+
+  # Make Firefox the default browser for web links and HTML documents.
+  xdg.mimeApps = {
+    enable = true;
+    associations.added = {
+      # Preserve the Telegram URL handlers from the existing user mimeapps.list.
+      "x-scheme-handler/tg" = ["org.telegram.desktop.desktop"];
+      "x-scheme-handler/tonsite" = ["org.telegram.desktop.desktop"];
+    };
+    defaultApplications = {
+      "text/html" = ["firefox.desktop"];
+      "application/xhtml+xml" = ["firefox.desktop"];
+      "application/xml" = ["firefox.desktop"];
+      "x-scheme-handler/http" = ["firefox.desktop"];
+      "x-scheme-handler/https" = ["firefox.desktop"];
+      # Use KDE Gwenview as the default image viewer.
+      "image/avif" = ["org.kde.gwenview.desktop"];
+      "image/bmp" = ["org.kde.gwenview.desktop"];
+      "image/gif" = ["org.kde.gwenview.desktop"];
+      "image/heic" = ["org.kde.gwenview.desktop"];
+      "image/jpeg" = ["org.kde.gwenview.desktop"];
+      "image/png" = ["org.kde.gwenview.desktop"];
+      "image/svg+xml" = ["org.kde.gwenview.desktop"];
+      "image/tiff" = ["org.kde.gwenview.desktop"];
+      "image/webp" = ["org.kde.gwenview.desktop"];
+    };
+  };
+  home.username = "babeh";
+  home.homeDirectory = "/home/babeh";
+
+  # DEsk: balanced graphics settings for the laptop's dual-core Intel UHD system.
+  xdg.configFile."desk/shell.conf".text = ''
+    graphics = medium
+    motion = normal
+    language = en
+    scale = auto
+    clock = 24h
+    desk_wood = walnut
+    desk_stain = dark
+    desk_mat = navy
+    camera_bounce = low
+    weather = no
+    natural_scrolling = yes
+  '';
+
+  # NixOS-branded wallpaper available to the desktop.
+  home.file.".local/share/backgrounds/macos-sequoia-dark.jpg".source = ../assets/wallpapers/macos-sequoia-dark.jpg;
+
+  # Keep the Sequoia image installed as an optional wallpaper.
+  home.file.".local/share/backgrounds/nixos-glass.svg".source = ../assets/wallpapers/nixos-glass.svg;
+
+  # Declarative OpenCode configuration and shared coding rules.
+  xdg.configFile."opencode/AI-Rules.md".source = ./opencode/AI-Rules.md;
+  xdg.configFile."opencode/opencode.json".text = builtins.toJSON {
+    "$schema" = "https://opencode.ai/config.json";
+    default_agent = "build";
+    instructions = ["~/.config/opencode/AI-Rules.md"];
+    # OpenCode itself is managed by Nix; prevent self-updates from bypassing Nix.
+    update = "disable";
+    formatter = true;
+    snapshots = true;
+    experimental.todo = true;
+    watcher.ignore = [
+      "**/.git/**"
+      "**/node_modules/**"
+      "**/.dart_tool/**"
+      "**/build/**"
+      "**/dist/**"
+      "**/target/**"
+      "**/.venv/**"
+    ];
+    tool_output = {
+      max_lines = 1500;
+      max_bytes = 51200;
+    };
+    commands.review = {
+      description = "Review current changes for bugs, security issues, and missing tests";
+      template = "Review the current git diff and relevant surrounding code. Do not edit files. Prioritize correctness, security, regressions, and missing tests. Report findings by severity with file and line references.";
+    };
+    commands.test = {
+      description = "Identify and run the most relevant safe tests";
+      template = "Inspect the project instructions and package scripts first. Identify the smallest relevant test or validation command, explain it briefly, then run it. Do not install dependencies or modify project files unless necessary and approved.";
+    };
+  };
+
+  # Single Quick Settings controller for the existing Desktop Commander remote.
+  home.file.".local/bin/start-desktop-commander-remote" = {
+    source = ../scripts/start-desktop-commander-remote;
+    executable = true;
+  };
+
+  # Start a managed instance only when no external Desktop Commander connector
+  # is already running; the launcher checks this before starting the service.
+  systemd.user.services.desktop-commander = {
+    Unit = {
+      Description = "Desktop Commander Remote MCP";
+      After = ["network-online.target"];
+    };
+    Service = {
+      Type = "simple";
+      Environment = "PATH=/usr/local/bin:/run/wrappers/bin:/home/babeh/.nix-profile/bin:/nix/profile/bin:/etc/profiles/per-user/babeh/bin:/run/current-system/sw/bin";
+      ExecStart = "/usr/local/bin/npx --yes @wonderwhy-er/desktop-commander@latest remote";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+  };
+
+  home.packages = with pkgs; [
+    bluemanWithTrayPopup
+    sound-theme-freedesktop
+    libnotify
+    # macOS Sequoia theme stack (GTK, icons, cursor and font).
+    whitesur-gtk-theme
+    whitesur-icon-theme
+    whitesur-cursors
+    inter
+    rofi
+    gtk3
+    arc-theme
+    papirus-icon-theme
+    bibata-cursors
+    (callPackage ../packages/elixiroffice {})
+    # Daily applications
+    keepassxc
+    bitwarden-desktop
+    vscode
+    spotify
+    discord
+    obsidian
+    telegram-desktop
+    neovim
+    arduino-ide
+    planify
+    codeblocksFull
+    distrobox
+    tree
+    lutris
+    wine
+    unrar
+
+    # Fast, user-friendly terminal utilities.
+    eza
+    bat
+    fd
+    ripgrep
+    tealdeer
+
+    # Python
+    python3
+    python3Packages.pip
+    python3Packages.pytest
+    python3Packages.python-lsp-server
+
+    # Go
+    go
+    gopls
+
+    # Node.js (current LTS from the unstable overlay; includes npm and npx)
+    pkgs.unstable.nodejs
+
+    # Rust
+    rustc
+    cargo
+    rust-analyzer
+
+    # C / C++
+    gcc
+    llvmPackages_18.clang-unwrapped
+    gnumake
+    cmake
+    ninja
+    gdb
+    lldb
+    pkg-config
+
+    # Nix development
+    nil
+    nixd
+    alejandra
+
+    # General development utilities and databases
+    direnv
+    just
+    jq
+    sqlite
+    postgresql_16
+
+    # Zsh
+    zsh
+    zsh-powerlevel10k
+  ];
+}

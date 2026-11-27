@@ -1,0 +1,99 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="/home/babeh/nix-config"
+cd "$ROOT"
+
+DESKTOP="${1:-gnome}"
+GTK_THEME="${2:-WhiteSur-Dark}"
+ICON_THEME="${3:-WhiteSur-dark}"
+CURSOR_THEME="${4:-Bibata-Modern-Ice}"
+GLASS="${5:-true}"
+
+case "$DESKTOP" in gnome|plasma|hyprland|xfce|cinnamon|mate|budgie|lxde|lxqt) ;; *) echo "Unsupported desktop profile: $DESKTOP" >&2; exit 2;; esac
+case "$GTK_THEME" in WhiteSur-Dark) ;; *) echo "GTK theme is not installed in the current Nix profile: $GTK_THEME" >&2; exit 2;; esac
+case "$ICON_THEME" in WhiteSur-dark|Papirus-Dark) ;; *) echo "Unsupported icon theme: $ICON_THEME" >&2; exit 2;; esac
+case "$CURSOR_THEME" in Bibata-Modern-Ice|Bibata-Modern-Classic|Bibata-Original-Ice|WhiteSur-cursors) ;; *) echo "Unsupported cursor theme: $CURSOR_THEME" >&2; exit 2;; esac
+case "$GLASS" in true|false) ;; *) echo "Glass must be true or false" >&2; exit 2;; esac
+
+if [[ "$DESKTOP" != gnome ]]; then
+  echo "Switching desktop profile to $DESKTOP using the existing profile installer."
+  exec "$ROOT/scripts/lib/install-desktop-profile" "$DESKTOP"
+fi
+
+PROFILE="$ROOT/home-manager/desktop/gnome/default.nix"
+BACKUP_DIR="$HOME/.local/state/menus-desktop-profile/backups"
+mkdir -p "$BACKUP_DIR"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+cp -a "$PROFILE" "$BACKUP_DIR/gnome-default-$STAMP.nix"
+
+python3 - "$PROFILE" "$GTK_THEME" "$ICON_THEME" "$CURSOR_THEME" "$GLASS" <<'PY'
+from pathlib import Path
+import re, sys
+path = Path(sys.argv[1])
+gtk, icon, cursor, glass = sys.argv[2:]
+s = path.read_text()
+block = (
+    '  menusAppearance = {\n'
+    f'    gtkTheme = "{gtk}";\n'
+    f'    iconTheme = "{icon}";\n'
+    f'    cursorTheme = "{cursor}";\n'
+    f'    glass = {glass};\n'
+    '  };\n'
+)
+pattern = r'  menusAppearance = \{.*?  \};\n'
+if re.search(pattern, s, flags=re.S):
+    s = re.sub(pattern, lambda _: block, s, count=1, flags=re.S)
+else:
+    marker = '  blueWallpaper = "file:///etc/gdm-background.jpg";\n'
+    if marker not in s:
+        raise SystemExit("Could not find blueWallpaper marker; no changes written.")
+    s = s.replace(marker, marker + '\n' + block, 1)
+
+replacements = {
+    'gtk-theme = "WhiteSur-Dark";': 'gtk-theme = menusAppearance.gtkTheme;',
+    'icon-theme = "WhiteSur-dark";': 'icon-theme = menusAppearance.iconTheme;',
+    'cursor-theme = "Bibata-Modern-Ice";': 'cursor-theme = menusAppearance.cursorTheme;',
+    'theme = "WhiteSur-Dark";': 'theme = menusAppearance.gtkTheme;',
+    'name = "WhiteSur-Dark";': 'name = menusAppearance.gtkTheme;',
+}
+for old, new in replacements.items():
+    if old not in s:
+        raise SystemExit(f"Expected setting not found: {old}")
+    s = s.replace(old, new, 1)
+
+# The two existing Blur my Shell sections become controlled by the same profile value.
+for old in ('blur = true;', 'blur = true;'):
+    if old not in s:
+        raise SystemExit("Expected Blur my Shell setting not found.")
+    s = s.replace(old, 'blur = menusAppearance.glass;', 1)
+
+# Add remaining Blur my Shell surfaces, preserving the existing popup/app settings.
+needle = '    # Apply dynamic frosted-glass blur only to GNOME Console (KGX).\n'
+extra = (
+    '    "org/gnome/shell/extensions/blur-my-shell/panel".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/overview".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/dash-to-dock".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/lockscreen".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/appfolder".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/window-list".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/coverflow-alt-tab".blur = menusAppearance.glass;\n'
+    '    "org/gnome/shell/extensions/blur-my-shell/screenshot".blur = menusAppearance.glass;\n\n'
+)
+if 'org/gnome/shell/extensions/blur-my-shell/panel".blur' not in s:
+    if needle not in s:
+        raise SystemExit("Could not find insertion point for Blur my Shell settings.")
+    s = s.replace(needle, extra + needle, 1)
+
+path.write_text(s)
+PY
+
+echo "Nix Home Manager desktop profile updated."
+echo "GTK: $GTK_THEME | Icons: $ICON_THEME | Cursor: $CURSOR_THEME | Glass: $GLASS"
+echo "A backup of the previous profile was saved in $BACKUP_DIR."
+echo "Opening a terminal for the authenticated NixOS rebuild."
+if [[ "${MENUS_SKIP_REBUILD:-0}" == "1" ]]; then
+  echo "MENUS_SKIP_REBUILD is set; source profile was updated without activating NixOS."
+  exit 0
+fi
+REBUILD_COMMAND="cd /home/babeh/nix-config && sudo nixos-rebuild switch --flake .#babeh; status=\$?; echo; if [ \"\$status\" -eq 0 ]; then echo 'NixOS profile applied successfully.'; gnome-extensions disable menus-panel@babeh >/dev/null 2>&1 || true; gnome-extensions enable menus-panel@babeh >/dev/null 2>&1 || true; else echo 'NixOS rebuild failed; restoring previous Home Manager profile.'; cp -a '$BACKUP_DIR/gnome-default-$STAMP.nix' /home/babeh/nix-config/home-manager/desktop/gnome/default.nix; fi; exec bash"
+exec kgx -- bash -lc "\$REBUILD_COMMAND"

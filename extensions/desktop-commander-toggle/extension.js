@@ -124,11 +124,24 @@ class DesktopCommanderIndicator extends QuickSettings.SystemIndicator {
 
 export default class DesktopCommanderToggleExtension extends Extension {
     enable() {
+        const quickSettings = Main.panel.statusArea.quickSettings;
+
+        // GNOME can re-enable an extension during a shell rebuild while an
+        // earlier indicator is still attached. Keep exactly one instance.
+        if (quickSettings._babehDesktopCommanderIndicator)
+            return;
+
         this._indicator = new DesktopCommanderIndicator();
-        Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicator);
+        quickSettings._babehDesktopCommanderIndicator = this._indicator;
+        quickSettings.addExternalIndicator(this._indicator);
     }
 
     disable() {
+        const quickSettings = Main.panel.statusArea.quickSettings;
+
+        if (quickSettings._babehDesktopCommanderIndicator === this._indicator)
+            delete quickSettings._babehDesktopCommanderIndicator;
+
         this._indicator?.destroy();
         this._indicator = null;
     }

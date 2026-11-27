@@ -1,0 +1,12 @@
+[Unit]
+Description=Local YouTube Ambient Desktop color receiver
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/run/current-system/sw/bin/python3 %h/nix-config/tools/youtube-ambient/server.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target
